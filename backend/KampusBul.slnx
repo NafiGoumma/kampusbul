@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/KampusBul.API/KampusBul.API.csproj" />
+    <Project Path="src/KampusBul.Business/KampusBul.Business.csproj" />
+    <Project Path="src/KampusBul.DataAccess/KampusBul.DataAccess.csproj" />
+    <Project Path="src/KampusBul.Entity/KampusBul.Entity.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/KampusBul.Tests/KampusBul.Tests.csproj" />
+  </Folder>
+</Solution>

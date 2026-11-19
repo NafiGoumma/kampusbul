@@ -1,0 +1,29 @@
+# Gizli bilgiler
+.env
+.env.*
+!.env.example
+*.pfx
+*.pem
+appsettings.*.local.json
+
+# .NET
+bin/
+obj/
+.vs/
+*.user
+*.suo
+TestResults/
+backend/src/KampusBul.API/App_Data/
+
+# Node / Vite
+node_modules/
+dist/
+coverage/
+*.log
+
+# Editör / işletim sistemi
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db

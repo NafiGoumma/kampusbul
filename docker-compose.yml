@@ -1,0 +1,62 @@
+# KampüsBul – yerel/sunucu kurulumu: SQL Server + API + ön yüz (nginx)
+# Kullanım:  cp .env.example .env   (değerleri doldurun)  →  docker compose up -d --build
+# Ön yüz:    http://localhost:8080   (üretimde önüne HTTPS sonlandıran bir katman koyun; README'ye bakın)
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?MSSQL_SA_PASSWORD .env içinde tanımlanmalı}
+      MSSQL_PID: Express
+    volumes:
+      - db-veri:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  api:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Varsayilan: "Server=db;Database=KampusBulDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
+      Jwt__Anahtar: ${JWT_ANAHTAR:?JWT_ANAHTAR .env içinde tanımlanmalı (en az 32 karakter)}
+      Veritabani__OtomatikMigration: "true"
+      Https__Yonlendir: "false"          # TLS nginx/ön katmanda sonlanır
+      TersVekil__Guven: "true"           # API'nin portu dışarı açık değil; yalnızca nginx üzerinden erişilir
+      Uygulama__OnYuzAdresi: ${ON_YUZ_ADRESI:-http://localhost:8080}
+      YoneticiTohum__Eposta: ${YONETICI_EPOSTA:-}
+      YoneticiTohum__Sifre: ${YONETICI_SIFRE:-}
+      YoneticiTohum__Ad: ${YONETICI_AD:-}
+      YoneticiTohum__Soyad: ${YONETICI_SOYAD:-}
+      YoneticiTohum__OgrenciNo: ${YONETICI_OGRENCI_NO:-}
+      Eposta__Etkin: ${SMTP_ETKIN:-false}
+      Eposta__SmtpSunucu: ${SMTP_SUNUCU:-}
+      Eposta__Port: ${SMTP_PORT:-587}
+      Eposta__Guvenlik: ${SMTP_GUVENLIK:-StartTls}
+      Eposta__KullaniciAdi: ${SMTP_KULLANICI:-}
+      Eposta__Sifre: ${SMTP_SIFRE:-}
+      Eposta__GonderenAdres: ${SMTP_GONDEREN:-no-reply@kampusbul.local}
+      Swagger__Etkin: ${SWAGGER_ETKIN:-false}
+    volumes:
+      - api-veri:/veri
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+
+volumes:
+  db-veri:
+  api-veri:

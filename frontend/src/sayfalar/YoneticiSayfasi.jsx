@@ -1,0 +1,178 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { yoneticiApi } from '../api/hizmetler';
+import Grafik from '../bilesenler/Grafik';
+import { IlanDurumRozeti, KorumaliResim, SayfaBasligi, TurRozeti, Uyari, Yukleniyor } from '../bilesenler/Ortak';
+import { hataMetni, zamanBicimle } from '../yardimcilar/bicim';
+
+const AYLAR = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+const ayEtiketi = (ay) => { const [y, a] = ay.split('-'); return `${AYLAR[Number(a) - 1]} ${y}`; };
+
+/** Ortalama teslim süresi: 1 günün altında saat olarak gösterilir. */
+export function sureMetni(gun) {
+  if (gun == null) return '—';
+  if (gun < 1 / 24) return '1 saatten az';
+  if (gun < 1) return `${Math.round(gun * 24)} saat`;
+  return `${gun.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} gün`;
+}
+
+function Kpi({ etiket, deger, alt, hedef }) {
+  return (
+    <div className="card card-body h-100">
+      <div className="small text-body-secondary">{etiket}</div>
+      <div className="kpi-deger">{deger}</div>
+      {alt && <div className="small">{alt}</div>}
+      {hedef && <div className="small text-body-secondary">Hedef: {hedef}</div>}
+    </div>
+  );
+}
+
+function Istatistikler() {
+  const [ist, setIst] = useState(null);
+  const [hata, setHata] = useState('');
+  useEffect(() => { yoneticiApi.istatistikler().then(setIst).catch((h) => setHata(hataMetni(h))); }, []);
+
+  const grafikVerisi = useMemo(() => {
+    if (!ist) return null;
+    return {
+      durum: { etiketler: ist.durumDagilimi.map((d) => d.etiket), seriler: [{ ad: 'İlan', degerler: ist.durumDagilimi.map((d) => d.deger) }] },
+      kategori: { etiketler: ist.kategoriDagilimi.map((d) => d.etiket), seriler: [{ ad: 'İlan', degerler: ist.kategoriDagilimi.map((d) => d.deger) }] },
+      konum: { etiketler: ist.konumDagilimi.map((d) => d.etiket), seriler: [{ ad: 'İlan', degerler: ist.konumDagilimi.map((d) => d.deger) }] },
+      aylik: {
+        etiketler: ist.aylikIlanlar.map((a) => ayEtiketi(a.ay)),
+        seriler: [
+          { ad: 'Kayıp', degerler: ist.aylikIlanlar.map((a) => a.kayip) },
+          { ad: 'Bulunan', degerler: ist.aylikIlanlar.map((a) => a.bulunan) },
+          { ad: 'Teslim edilen', degerler: ist.aylikIlanlar.map((a) => a.teslimEdilen) }
+        ]
+      }
+    };
+  }, [ist]);
+
+  if (hata) return <Uyari>{hata}</Uyari>;
+  if (!ist) return <Yukleniyor />;
+
+  const sure = sureMetni(ist.ortalamaTeslimSuresiGun);
+  return (
+    <>
+      <h2 className="visually-hidden">Etki ölçütleri</h2>
+      <div className="row row-cols-2 row-cols-lg-4 g-3 mb-4">
+        <div className="col"><Kpi etiket="Sahibine ulaşma oranı" deger={`%${ist.teslimOraniYuzde.toLocaleString('tr-TR')}`} alt={`${ist.teslimEdilenEsya} / ${ist.bulunanIlan} bulunan eşya`} hedef="%50+" /></div>
+        <div className="col"><Kpi etiket="Ortalama teslim süresi" deger={sure} alt="Kayıt → teslim" hedef="3 günden az" /></div>
+        <div className="col"><Kpi etiket="Kayıtlı öğrenci" deger={ist.kayitliKullanici} alt="E-postası doğrulanmış" hedef="100+" /></div>
+        <div className="col"><Kpi etiket="Toplam ilan" deger={ist.toplamIlan} alt={`${ist.kayipIlan} kayıp · ${ist.bulunanIlan} bulunan`} hedef="40+" /></div>
+      </div>
+      {ist.incelemeBekleyenIlan > 0 && <Uyari tur="warning">İnceleme bekleyen {ist.incelemeBekleyenIlan} ilan var.</Uyari>}
+      <div className="row g-3">
+        <div className="col-12"><Grafik tip="line" baslik="Aylık ilanlar" aciklama="Kayıp ve bulunan ilan sayısı ile o ay açılıp teslim edilen bulunan eşyalar." {...grafikVerisi.aylik} /></div>
+        <div className="col-12 col-lg-6"><Grafik tip="bar" baslik="Durumlara göre ilanlar" {...grafikVerisi.durum} /></div>
+        <div className="col-12 col-lg-6"><Grafik tip="bar" baslik="Kategorilere göre ilanlar" {...grafikVerisi.kategori} /></div>
+        <div className="col-12"><Grafik tip="bar" baslik="Konumlara göre ilanlar" {...grafikVerisi.konum} /></div>
+      </div>
+    </>
+  );
+}
+
+function DenetimKarti({ d, onDegisti }) {
+  const [neden, setNeden] = useState('');
+  const [hata, setHata] = useState('');
+  const [mesgul, setMesgul] = useState(false);
+  const e = d.esya;
+
+  async function islem(fn) {
+    setHata(''); setMesgul(true);
+    try { await fn(); onDegisti(); } catch (h) { setHata(hataMetni(h)); } finally { setMesgul(false); }
+  }
+
+  return (
+    <li className="card mb-3">
+      <div className="row g-0">
+        <div className="col-4 col-md-2">
+          <KorumaliResim esyaId={e.id} fotografId={e.kapakFotografId} alt={`${e.baslik} fotoğrafı`} className="kart-foto h-100" />
+        </div>
+        <div className="col-8 col-md-10">
+          <div className="card-body">
+            <div className="d-flex flex-wrap gap-1 mb-1">
+              <TurRozeti tur={e.tur} />
+              <IlanDurumRozeti tur={e.tur} durum={e.durum} />
+              {d.incelemeBekliyor && <span className="badge text-bg-warning">İnceleme bekliyor</span>}
+              {d.yayindanKaldirildi && <span className="badge text-bg-dark">Yayından kaldırıldı</span>}
+              <span className="badge text-bg-light border">{d.sikayetSayisi} şikâyet</span>
+            </div>
+            <h3 className="h6 mb-1"><Link to={`/ilanlar/${e.id}`}>{e.baslik}</Link></h3>
+            <p className="small mb-1" style={{ whiteSpace: 'pre-wrap' }}>{d.aciklama}</p>
+            <p className="small text-body-secondary mb-2">İlan sahibi öğrenci no: {d.ilanSahibiOgrenciNo} · {zamanBicimle(e.olusturmaTarihi)}</p>
+            {d.sikayetler.length > 0 && (
+              <details className="mb-2">
+                <summary className="small">Şikâyetler ({d.sikayetler.length})</summary>
+                <ul className="small mb-0">{d.sikayetler.map((s, i) => <li key={i}>{s.neden} <span className="text-body-secondary">({zamanBicimle(s.tarih)})</span></li>)}</ul>
+              </details>
+            )}
+            {d.kaldirmaNedeni && <p className="small mb-2">Kaldırma nedeni: {d.kaldirmaNedeni}</p>}
+            <Uyari>{hata}</Uyari>
+            {!d.yayindanKaldirildi ? (
+              <div className="d-flex flex-wrap gap-2 align-items-center">
+                {d.incelemeBekliyor && (
+                  <button type="button" className="btn btn-sm btn-outline-success" disabled={mesgul} onClick={() => islem(() => yoneticiApi.uygun(e.id))}>Uygun</button>
+                )}
+                <label htmlFor={`neden-${e.id}`} className="visually-hidden">Kaldırma nedeni</label>
+                <input id={`neden-${e.id}`} className="form-control form-control-sm" style={{ maxWidth: 280 }} placeholder="Kaldırma nedeni (zorunlu)" maxLength={300}
+                  value={neden} onChange={(ev) => setNeden(ev.target.value)} />
+                <button type="button" className="btn btn-sm btn-danger" disabled={mesgul || neden.trim().length < 5}
+                  onClick={() => islem(() => yoneticiApi.kaldir(e.id, neden.trim()))}>Yayından kaldır</button>
+              </div>
+            ) : (
+              <button type="button" className="btn btn-sm btn-outline-primary" disabled={mesgul} onClick={() => islem(() => yoneticiApi.yayinla(e.id))}>Yeniden yayınla</button>
+            )}
+          </div>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+function IlanDenetimi() {
+  const [yalnizBekleyen, setYalnizBekleyen] = useState(true);
+  const [liste, setListe] = useState(null);
+  const [hata, setHata] = useState('');
+
+  const yukle = useCallback(() => {
+    setHata('');
+    return yoneticiApi.ilanlar(yalnizBekleyen).then(setListe).catch((h) => setHata(hataMetni(h)));
+  }, [yalnizBekleyen]);
+  useEffect(() => { setListe(null); yukle(); }, [yukle]);
+
+  return (
+    <>
+      <h2 className="visually-hidden">İlan denetimi</h2>
+      <div className="form-check form-switch mb-3">
+        <input id="yalnizBekleyen" type="checkbox" role="switch" className="form-check-input" checked={yalnizBekleyen} onChange={(e) => setYalnizBekleyen(e.target.checked)} />
+        <label htmlFor="yalnizBekleyen" className="form-check-label">Yalnızca inceleme bekleyenler</label>
+      </div>
+      <Uyari>{hata}</Uyari>
+      {!liste && !hata && <Yukleniyor />}
+      {liste?.length === 0 && <p>{yalnizBekleyen ? 'İnceleme bekleyen ilan yok.' : 'Şikâyet edilmiş ya da kaldırılmış ilan yok.'}</p>}
+      {liste?.length > 0 && <ul className="list-unstyled">{liste.map((d) => <DenetimKarti key={d.esya.id} d={d} onDegisti={yukle} />)}</ul>}
+    </>
+  );
+}
+
+export default function YoneticiSayfasi() {
+  const [sekme, setSekme] = useState('istatistik');
+  const sekmeler = [['istatistik', 'İstatistikler'], ['denetim', 'İlan denetimi']];
+
+  return (
+    <>
+      <SayfaBasligi alt="Etki ölçütleri ve uygunsuz ilan incelemesi.">Yönetici paneli</SayfaBasligi>
+      <div className="nav nav-tabs mb-3" role="tablist">
+        {sekmeler.map(([k, ad]) => (
+          <button key={k} id={`sekme-${k}`} type="button" role="tab" className={`nav-link ${sekme === k ? 'active' : ''}`}
+            aria-selected={sekme === k} aria-controls={`panel-${k}`} onClick={() => setSekme(k)}>{ad}</button>
+        ))}
+      </div>
+      <div id={`panel-${sekme}`} role="tabpanel" aria-labelledby={`sekme-${sekme}`}>
+        {sekme === 'istatistik' ? <Istatistikler /> : <IlanDenetimi />}
+      </div>
+    </>
+  );
+}

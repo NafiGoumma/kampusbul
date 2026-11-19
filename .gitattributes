@@ -1,0 +1,16 @@
+# Depoda tüm metin dosyaları LF ile saklanır ve çalışma kopyasında da LF kalır
+# (Linux kapsayıcılarına giren Dockerfile / nginx.conf / *.yml dahil).
+* text=auto eol=lf
+
+# Windows'a özgü betikler CRLF kalsın
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# İkili dosyalar
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.pdf binary
