@@ -7,7 +7,9 @@ export const kimlikApi = {
   giris: (dto) => veri(api.post('/api/kimlik/giris', dto)),
   epostaDogrula: (kullaniciId, kod) => veri(api.post('/api/kimlik/eposta-dogrula', { kullaniciId, kod })),
   dogrulamaTekrar: (eposta) => veri(api.post('/api/kimlik/dogrulama-tekrar', { eposta })),
-  ben: () => veri(api.get('/api/kimlik/ben'))
+  ben: () => veri(api.get('/api/kimlik/ben')),
+  sifreSifirlamaIste: (eposta) => veri(api.post('/api/kimlik/sifre-sifirlama-iste', { eposta })),
+  sifreSifirla: (kullaniciId, kod, yeniSifre) => veri(api.post('/api/kimlik/sifre-sifirla', { kullaniciId, kod, yeniSifre }))
 };
 
 export const sozlukApi = {
@@ -23,6 +25,7 @@ export const esyaApi = {
   eslesmeler: (id) => veri(api.get(`/api/esyalar/${id}/eslesmeler`)),
   olustur: (formData) => veri(api.post('/api/esyalar', formData)),
   sikayet: (id, neden) => veri(api.post(`/api/esyalar/${id}/sikayet`, { neden })),
+  guvenligeBirak: (id) => veri(api.post(`/api/esyalar/${id}/guvenlige-birakildi`)),
   fotograf: (esyaId, fotografId) =>
     veri(api.get(`/api/esyalar/${esyaId}/fotograflar/${fotografId}`, { responseType: 'blob' }))
 };
@@ -36,6 +39,9 @@ export const eslesmeApi = {
   reddet: (id, neden) => veri(api.post(`/api/eslesmeler/${id}/reddet`, { neden })),
   iptal: (id) => veri(api.post(`/api/eslesmeler/${id}/iptal`)),
   teslimKodu: (id) => veri(api.post(`/api/eslesmeler/${id}/teslim-kodu`)),
+  guvenliktenTeslimAldim: (id) => veri(api.post(`/api/eslesmeler/${id}/guvenlikten-teslim-aldim`)),
+  bildir: (id, neden) => veri(api.post(`/api/eslesmeler/${id}/bildir`, { neden })),
+  engelle: (id) => veri(api.post(`/api/eslesmeler/${id}/engelle`)),
   teslim: (id, kod, adKontroluYapildi) => veri(api.post(`/api/eslesmeler/${id}/teslim`, { kod, adKontroluYapildi })),
   mesajlar: (id) => veri(api.get(`/api/eslesmeler/${id}/mesajlar`)),
   mesajGonder: (id, icerik) => veri(api.post(`/api/eslesmeler/${id}/mesajlar`, { icerik }))
@@ -57,5 +63,8 @@ export const yoneticiApi = {
   kaldir: (id, neden) => veri(api.post(`/api/yonetici/ilanlar/${id}/kaldir`, { neden })),
   uygun: (id) => veri(api.post(`/api/yonetici/ilanlar/${id}/uygun`)),
   yayinla: (id) => veri(api.post(`/api/yonetici/ilanlar/${id}/yayinla`)),
-  istatistikler: () => veri(api.get('/api/yonetici/istatistikler'))
+  istatistikler: () => veri(api.get('/api/yonetici/istatistikler')),
+  kullaniciBildirimleri: (incelenmemis = true) => veri(api.get('/api/yonetici/kullanici-bildirimleri', { params: { incelenmemis } })),
+  bildirimIncelendi: (id) => veri(api.post(`/api/yonetici/kullanici-bildirimleri/${id}/incelendi`)),
+  eslesmeyiKapat: (id) => veri(api.post(`/api/yonetici/eslesmeler/${id}/kapat`))
 };

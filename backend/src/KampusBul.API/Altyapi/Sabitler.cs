@@ -9,7 +9,7 @@ public static class YetkiPolitikalari
 
 public static class HizSiniri
 {
-    /// <summary>Kayıt / giriş / doğrulama: IP başına dakikada 10 istek (kaba kuvvet denemelerine karşı).</summary>
+    /// <summary>Kayıt / giriş / doğrulama / şifre sıfırlama: IP başına dakikada HizSiniri:KimlikDakikaBasina (varsayılan 30) istek.</summary>
     public const string Kimlik = "kimlik";
 
     /// <summary>Talep, teslim kodu girişi, mesaj: kullanıcı başına dakikada 30 istek.</summary>

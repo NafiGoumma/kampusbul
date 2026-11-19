@@ -56,7 +56,11 @@ public enum BildirimTuru
     SuresiDoldu = 8,
     UygunsuzIlanBildirimi = 9,
     IlanKaldirildi = 10,
-    Sistem = 11
+    Sistem = 11,
+    /// <summary>Eşleşmedeki karşı tarafın yöneticiye bildirilmesi (buluşmada güvenlik / anlaşmazlık).</summary>
+    KullaniciBildirimi = 12,
+    /// <summary>Bulunan eşya kampüs güvenlik birimine bırakıldı.</summary>
+    GuvenligeBirakildi = 13
 }
 
 /// <summary>Bildirime bağlı e-postanın gönderim durumu (giden kutusu / outbox).</summary>

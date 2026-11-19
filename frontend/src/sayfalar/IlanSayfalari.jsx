@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { eslesmeApi, esyaApi, sozlukApi } from '../api/hizmetler';
 import {
-  EslesmeDurumRozeti, IlanDurumRozeti, KorumaliResim, SayfaBasligi, TurRozeti, Uyari, Yukleniyor
+  EslesmeDurumRozeti, IlanDurumRozeti, KorumaliResim, OnayliDugme, SayfaBasligi, TurRozeti, Uyari, Yukleniyor
 } from '../bilesenler/Ortak';
 import {
   bugunIso, dosyaBoyutu, gunBicimle, hataMetni, IZINLI_FOTOGRAF_TURLERI, MAKS_FOTOGRAF, MAKS_FOTOGRAF_BAYT, zamanBicimle
@@ -27,6 +27,7 @@ export function IlanKarti({ ilan }) {
           <TurRozeti tur={ilan.tur} />
           <IlanDurumRozeti tur={ilan.tur} durum={ilan.durum} />
           {ilan.benimIlanim && <span className="badge text-bg-light border">Benim ilanım</span>}
+          {ilan.guvenligeBirakildi && <span className="badge text-bg-warning">Kampüs güvenliğinde</span>}
         </div>
         <h2 className="h6 card-title">
           <Link to={`/ilanlar/${ilan.id}`} className="stretched-link text-decoration-none">{ilan.baslik}</Link>
@@ -396,6 +397,36 @@ function SahiplikTalebiFormu({ ilan, onTamam }) {
   );
 }
 
+// Değerli sayılan kategoriler: bunlarda kampüs güvenliğine bırakma önerilir.
+const DEGERLI_KATEGORILER = ['Telefon', 'Cüzdan', 'Öğrenci Kartı', 'Kimlik / Ehliyet', 'Bilgisayar / Tablet', 'Saat / Takı'];
+
+function GuvenligeBirakKarti({ ilan, onGuncel }) {
+  const [hata, setHata] = useState('');
+  const [mesgul, setMesgul] = useState(false);
+  const degerli = DEGERLI_KATEGORILER.includes(ilan.kategoriAd);
+
+  async function birak() {
+    setHata(''); setMesgul(true);
+    try { onGuncel(await esyaApi.guvenligeBirak(ilan.id)); } catch (h) { setHata(hataMetni(h)); } finally { setMesgul(false); }
+  }
+
+  return (
+    <section className={`card card-body mb-3 ${degerli ? 'border-warning' : ''}`} aria-labelledby="guvenlik-baslik">
+      <h2 id="guvenlik-baslik" className="h6">Kampüs güvenliğine bırakma</h2>
+      <p className="small mb-2">
+        {degerli && <strong>Değerli bir eşya buldunuz. </strong>}
+        Sahibiyle buluşmak yerine eşyayı kampüs güvenlik birimine bırakabilirsiniz. Bıraktıktan sonra buradan işaretleyin;
+        sahiplik doğrulanınca sahibi eşyayı öğrenci kartıyla güvenlikten alır ve teslimi kendisi onaylar.
+      </p>
+      <Uyari>{hata}</Uyari>
+      <OnayliDugme className="btn btn-outline-primary align-self-start" disabled={mesgul}
+        onayMetni="Eşyayı kampüs güvenliğine bıraktınız mı?" onOnay={birak}>
+        Eşyayı kampüs güvenliğine bıraktım
+      </OnayliDugme>
+    </section>
+  );
+}
+
 function SikayetFormu({ esyaId }) {
   const [acik, setAcik] = useState(false);
   const [neden, setNeden] = useState('');
@@ -499,6 +530,14 @@ export function IlanDetaySayfasi() {
               )}
             </div>
           )}
+
+          {ilan.guvenligeBirakildi && (
+            <Uyari tur="warning">
+              Bu eşya {zamanBicimle(ilan.guvenligeBirakmaTarihi)} tarihinde <strong>kampüs güvenlik birimine bırakıldı</strong>.
+              Sahiplik doğrulandıktan sonra sahibi öğrenci kartıyla güvenlik biriminden alabilir.
+            </Uyari>
+          )}
+          {ilan.guvenligeBirakabilir && <GuvenligeBirakKarti ilan={ilan} onGuncel={setIlan} />}
 
           {ilan.benimIlanim && (
             <section aria-labelledby="eslesme-baslik" className="mb-3">

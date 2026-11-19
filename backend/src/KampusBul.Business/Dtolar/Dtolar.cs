@@ -21,7 +21,8 @@ public record EsyaOzetDto(
     string DurumEtiketi,
     DateTime OlusturmaTarihi,
     int? KapakFotografId,
-    bool BenimIlanim);
+    bool BenimIlanim,
+    bool GuvenligeBirakildi);
 
 public record EsyaDetayDto(
     int Id,
@@ -42,7 +43,10 @@ public record EsyaDetayDto(
     bool TalepEdebilir,
     int? AktifTalebimId,
     bool YayindanKaldirildi,
-    string? KaldirmaNedeni);
+    string? KaldirmaNedeni,
+    bool GuvenligeBirakildi,
+    DateTime? GuvenligeBirakmaTarihi,
+    bool GuvenligeBirakabilir);
 
 /// <summary>Yalnızca bulunan eşyanın sahibine (bulan kişiye) döner.</summary>
 public record GizliAyrintiDto(int EsyaId, string? GizliAyrinti);
@@ -147,7 +151,30 @@ public record EslesmeIslemleriDto(
     bool KararVerebilir,
     bool IptalEdebilir,
     bool TeslimKoduOlusturabilir,
-    bool TeslimAlabilir);
+    bool TeslimAlabilir,
+    bool GuvenliktenTeslimAlabilir, // eşya güvenlikteyse sahibi "Teslim aldım" der
+    bool Bildirebilir,             // karşı tarafı yöneticiye bildir
+    bool Engelleyebilir);          // açık eşleşmeyi kapat + yeniden talebi engelle
+
+public class BildirDto
+{
+    [Required(ErrorMessage = "Bildirim nedeni zorunludur.")]
+    [StringLength(500, MinimumLength = 5, ErrorMessage = "Neden 5–500 karakter olmalıdır.")]
+    public string Neden { get; set; } = string.Empty;
+}
+
+/// <summary>Yönetici: eşleşmedeki karşı tarafın bildirilmesi.</summary>
+public record KullaniciBildirimiDto(
+    int BildirimId,
+    int EslesmeId,
+    string EsyaBaslik,
+    string BildirenOgrenciNo,
+    string BildirilenOgrenciNo,
+    string Neden,
+    DateTime Tarih,
+    EslesmeDurumu EslesmeDurumu,
+    string EslesmeDurumEtiketi,
+    bool Incelendi);
 
 public record MesajDto(int Id, int EslesmeId, bool BenimMesajim, string Icerik, DateTime GonderimTarihi, DateTime? OkunmaTarihi);
 
@@ -258,6 +285,27 @@ public class DogrulamaTekrarDto
     [Required]
     [StringLength(256)]
     public string Eposta { get; set; } = string.Empty;
+}
+
+public class SifreSifirlamaIsteDto
+{
+    [Required(ErrorMessage = "E-posta zorunludur.")]
+    [StringLength(256)]
+    public string Eposta { get; set; } = string.Empty;
+}
+
+public class SifreSifirlaDto
+{
+    [Range(1, int.MaxValue)]
+    public int KullaniciId { get; set; }
+
+    [Required]
+    [StringLength(2000)]
+    public string Kod { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Yeni şifre zorunludur.")]
+    [StringLength(100, MinimumLength = 8, ErrorMessage = "Şifre en az 8 karakter olmalıdır.")]
+    public string YeniSifre { get; set; } = string.Empty;
 }
 
 public record KullaniciDto(int Id, string OgrenciNo, string Ad, string Soyad, string Eposta, IReadOnlyList<string> Roller);

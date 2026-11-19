@@ -35,6 +35,7 @@ public sealed class KampusBulApiFabrikasi : WebApplicationFactory<Program>
         builder.UseSetting("Veritabani:OtomatikMigration", "false");
         builder.UseSetting("Https:Yonlendir", "false");
         builder.UseSetting("TersVekil:Guven", "true"); // testler istemci IP'sini X-Forwarded-For ile taklit eder
+        builder.UseSetting("HizSiniri:KimlikDakikaBasina", "10");
         builder.UseSetting("Depolama:Klasor", Path.Combine(_klasor, "yuklemeler"));
         builder.UseSetting("VeriKoruma:Klasor", Path.Combine(_klasor, "anahtarlar"));
 

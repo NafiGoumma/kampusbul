@@ -110,6 +110,7 @@ public class KampusBulDbContext : IdentityDbContext<Kullanici, IdentityRole<int>
             b.HasOne(e => e.BulunanEsya).WithMany().HasForeignKey(e => e.BulunanEsyaId).OnDelete(DeleteBehavior.Restrict);
             b.HasOne(e => e.KayipEsya).WithMany().HasForeignKey(e => e.KayipEsyaId).OnDelete(DeleteBehavior.Restrict);
             b.HasOne(e => e.KaybedenKullanici).WithMany().HasForeignKey(e => e.KaybedenKullaniciId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<Kullanici>().WithMany().HasForeignKey(e => e.EngelleyenKullaniciId).OnDelete(DeleteBehavior.Restrict);
 
             b.HasIndex(e => new { e.BulunanEsyaId, e.Durum });
             b.HasIndex(e => new { e.KayipEsyaId, e.Durum });

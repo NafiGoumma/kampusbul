@@ -23,7 +23,8 @@ internal static class Donusturucu
         Etiketler.Durum(e.Tur, e.Durum),
         e.OlusturmaTarihi,
         e.Fotograflar.OrderBy(f => f.Sira).Select(f => (int?)f.Id).FirstOrDefault(),
-        e.KullaniciId == kullaniciId);
+        e.KullaniciId == kullaniciId,
+        e.GuvenligeBirakildi);
 }
 
 /// <summary>Rol sorguları (Identity üzerinden).</summary>

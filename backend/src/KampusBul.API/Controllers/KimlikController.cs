@@ -50,6 +50,23 @@ public class KimlikController : ControllerBase
         return Ok(new MesajYanitiDto("Hesap varsa ve henüz doğrulanmadıysa yeni bir doğrulama e-postası gönderildi."));
     }
 
+    /// <summary>"Şifremi unuttum": hesap varsa sıfırlama bağlantısı gönderilir (yanıt her durumda aynıdır).</summary>
+    [HttpPost("sifre-sifirlama-iste")]
+    [AllowAnonymous]
+    public async Task<ActionResult<MesajYanitiDto>> SifreSifirlamaIste(SifreSifirlamaIsteDto dto, CancellationToken ct)
+    {
+        await _kimlik.SifreSifirlamaIsteAsync(dto.Eposta, ct);
+        return Ok(new MesajYanitiDto("Bu e-postayla doğrulanmış bir hesap varsa şifre sıfırlama bağlantısı gönderildi."));
+    }
+
+    [HttpPost("sifre-sifirla")]
+    [AllowAnonymous]
+    public async Task<ActionResult<MesajYanitiDto>> SifreSifirla(SifreSifirlaDto dto, CancellationToken ct)
+    {
+        await _kimlik.SifreSifirlaAsync(dto, ct);
+        return Ok(new MesajYanitiDto("Şifreniz değiştirildi. Yeni şifrenizle giriş yapabilirsiniz."));
+    }
+
     /// <summary>JWT döner. 5 hatalı denemede hesap 15 dakika kilitlenir.</summary>
     [HttpPost("giris")]
     [AllowAnonymous]

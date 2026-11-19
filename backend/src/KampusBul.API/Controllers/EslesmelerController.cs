@@ -67,6 +67,24 @@ public class EslesmelerController : ControllerBase
     public Task<EslesmeDto> Teslim(int id, TeslimDto dto, CancellationToken ct) =>
         _sahiplik.TeslimEtAsync(User.KullaniciId(), id, dto.Kod, dto.AdKontroluYapildi, ct);
 
+    /// <summary>Eşya kampüs güvenliğindeyse: sahibi eşyayı aldığını onaylar → Teslim Edildi.</summary>
+    [HttpPost("{id:int}/guvenlikten-teslim-aldim")]
+    public Task<EslesmeDto> GuvenliktenTeslimAldim(int id, CancellationToken ct) =>
+        _sahiplik.GuvenliktenTeslimAldimAsync(User.KullaniciId(), id, ct);
+
+    /// <summary>Karşı tarafı yöneticiye bildir.</summary>
+    [HttpPost("{id:int}/bildir")]
+    [EnableRateLimiting(HizSiniri.Hassas)]
+    public async Task<ActionResult<MesajYanitiDto>> Bildir(int id, BildirDto dto, CancellationToken ct)
+    {
+        await _sahiplik.BildirAsync(User.KullaniciId(), id, dto.Neden, ct);
+        return Ok(new MesajYanitiDto("Bildiriminiz yöneticiye iletildi."));
+    }
+
+    /// <summary>Eşleşmeyi kapat ve mesajlaşmayı durdur.</summary>
+    [HttpPost("{id:int}/engelle")]
+    public Task<EslesmeDto> Engelle(int id, CancellationToken ct) => _sahiplik.EngelleAsync(User.KullaniciId(), id, ct);
+
     [HttpGet("{id:int}/mesajlar")]
     public Task<IReadOnlyList<MesajDto>> Mesajlar(int id, CancellationToken ct) => _mesaj.ListeleAsync(User.KullaniciId(), id, ct);
 
@@ -156,4 +174,22 @@ public class YoneticiController : ControllerBase
 
     [HttpGet("istatistikler")]
     public Task<IstatistikDto> Istatistikler(CancellationToken ct) => _yonetici.IstatistiklerAsync(ct);
+
+    [HttpGet("kullanici-bildirimleri")]
+    public Task<IReadOnlyList<KullaniciBildirimiDto>> KullaniciBildirimleri([FromQuery] bool incelenmemis = true, CancellationToken ct = default) =>
+        _yonetici.KullaniciBildirimleriAsync(incelenmemis, ct);
+
+    [HttpPost("kullanici-bildirimleri/{bildirimId:int}/incelendi")]
+    public async Task<IActionResult> Incelendi(int bildirimId, CancellationToken ct)
+    {
+        await _yonetici.BildirimIncelendiAsync(bildirimId, ct);
+        return NoContent();
+    }
+
+    [HttpPost("eslesmeler/{id:int}/kapat")]
+    public async Task<IActionResult> EslesmeyiKapat(int id, CancellationToken ct)
+    {
+        await _yonetici.EslesmeyiKapatAsync(User.KullaniciId(), id, ct);
+        return NoContent();
+    }
 }

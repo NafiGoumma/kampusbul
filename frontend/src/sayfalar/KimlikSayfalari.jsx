@@ -71,7 +71,10 @@ export function GirisSayfasi() {
             Art arda 5 hatalı denemede hesabınız güvenlik için 15 dakika kilitlenir.
           </p>
         </form>
-        <p className="mt-3">Hesabın yok mu? <Link to="/kayit">Kayıt ol</Link></p>
+        <p className="mt-3 d-flex flex-wrap justify-content-between gap-2">
+          <span>Hesabın yok mu? <Link to="/kayit">Kayıt ol</Link></span>
+          <Link to="/sifremi-unuttum">Şifremi unuttum</Link>
+        </p>
       </div>
     </div>
   );
@@ -214,6 +217,108 @@ export function EpostaDogrulaSayfasi() {
         <Uyari tur="success">{durum.mesaj}</Uyari>
         <Uyari>{durum.hata}</Uyari>
         {!durum.yukleniyor && <Link className="btn btn-primary" to="/giris">Giriş sayfasına git</Link>}
+      </div>
+    </div>
+  );
+}
+
+export function SifremiUnuttumSayfasi() {
+  const [eposta, setEposta] = useState('');
+  const [sonuc, setSonuc] = useState({ tamam: '', hata: '' });
+  const [gonderiliyor, setGonderiliyor] = useState(false);
+
+  async function gonder(e) {
+    e.preventDefault();
+    setGonderiliyor(true);
+    try {
+      const r = await kimlikApi.sifreSifirlamaIste(eposta.trim());
+      setSonuc({ tamam: r.mesaj, hata: '' });
+    } catch (h) {
+      setSonuc({ tamam: '', hata: hataMetni(h) });
+    } finally {
+      setGonderiliyor(false);
+    }
+  }
+
+  return (
+    <div className="row justify-content-center">
+      <div className="col-12 col-sm-10 col-md-7 col-lg-5">
+        <SayfaBasligi alt="Öğrenci e-postanıza tek kullanımlık bir sıfırlama bağlantısı göndeririz.">Şifremi unuttum</SayfaBasligi>
+        <Uyari tur="success">{sonuc.tamam}</Uyari>
+        <Uyari>{sonuc.hata}</Uyari>
+        {!sonuc.tamam && (
+          <form onSubmit={gonder} noValidate className="card card-body">
+            <label htmlFor="eposta" className="form-label">Öğrenci e-postası</label>
+            <input id="eposta" type="email" className="form-control mb-3" autoComplete="username" required
+              value={eposta} onChange={(e) => setEposta(e.target.value)} placeholder={`ogrencino@${IZINLI_ALAN_ADI}`} />
+            <button type="submit" className="btn btn-primary w-100" disabled={gonderiliyor || !eposta.trim()}>
+              {gonderiliyor ? 'Gönderiliyor…' : 'Sıfırlama bağlantısı gönder'}
+            </button>
+          </form>
+        )}
+        <p className="mt-3"><Link to="/giris">Giriş sayfasına dön</Link></p>
+      </div>
+    </div>
+  );
+}
+
+export function SifreSifirlaSayfasi() {
+  const [params] = useSearchParams();
+  const kullanici = Number(params.get('kullanici'));
+  const kod = params.get('kod');
+  const [sifre, setSifre] = useState('');
+  const [tekrar, setTekrar] = useState('');
+  const [denendi, setDenendi] = useState(false);
+  const [sonuc, setSonuc] = useState({ tamam: '', hata: '' });
+  const [gonderiliyor, setGonderiliyor] = useState(false);
+
+  const sifreHatasi = sifreHatalari(sifre).length ? `Şifre ${sifreHatalari(sifre).join(', ')} içermelidir.` : '';
+  const tekrarHatasi = sifre === tekrar ? '' : 'Şifreler aynı değil.';
+
+  async function gonder(e) {
+    e.preventDefault();
+    setDenendi(true);
+    if (sifreHatasi) { document.getElementById('yeniSifre')?.focus(); return; }
+    if (tekrarHatasi) { document.getElementById('yeniSifreTekrar')?.focus(); return; }
+    setGonderiliyor(true);
+    try {
+      const r = await kimlikApi.sifreSifirla(kullanici, kod, sifre);
+      setSonuc({ tamam: r.mesaj, hata: '' });
+    } catch (h) {
+      setSonuc({ tamam: '', hata: hataMetni(h) });
+    } finally {
+      setGonderiliyor(false);
+    }
+  }
+
+  const bozuk = !kullanici || !kod;
+  return (
+    <div className="row justify-content-center">
+      <div className="col-12 col-sm-10 col-md-7 col-lg-5">
+        <SayfaBasligi>Yeni şifre belirle</SayfaBasligi>
+        <Uyari tur="success">{sonuc.tamam}</Uyari>
+        <Uyari>{bozuk ? 'Sıfırlama bağlantısı eksik ya da hatalı.' : sonuc.hata}</Uyari>
+        {sonuc.tamam ? (
+          <Link className="btn btn-primary" to="/giris">Giriş yap</Link>
+        ) : !bozuk && (
+          <form onSubmit={gonder} noValidate className="card card-body">
+            <label htmlFor="yeniSifre" className="form-label">Yeni şifre</label>
+            <input id="yeniSifre" type="password" className={`form-control ${denendi && sifreHatasi ? 'is-invalid' : ''}`} autoComplete="new-password"
+              value={sifre} onChange={(e) => setSifre(e.target.value)} aria-invalid={denendi && !!sifreHatasi}
+              aria-describedby={denendi && sifreHatasi ? 'yeniSifre-hata' : 'yeniSifre-ipucu'} />
+            {denendi && sifreHatasi
+              ? <div id="yeniSifre-hata" className="invalid-feedback">{sifreHatasi}</div>
+              : <div id="yeniSifre-ipucu" className="form-text">En az 8 karakter; büyük harf, küçük harf ve rakam içermeli.</div>}
+            <label htmlFor="yeniSifreTekrar" className="form-label mt-3">Yeni şifre (tekrar)</label>
+            <input id="yeniSifreTekrar" type="password" className={`form-control ${denendi && tekrarHatasi ? 'is-invalid' : ''}`} autoComplete="new-password"
+              value={tekrar} onChange={(e) => setTekrar(e.target.value)} aria-invalid={denendi && !!tekrarHatasi}
+              aria-describedby={denendi && tekrarHatasi ? 'yeniSifreTekrar-hata' : undefined} />
+            {denendi && tekrarHatasi && <div id="yeniSifreTekrar-hata" className="invalid-feedback">{tekrarHatasi}</div>}
+            <button type="submit" className="btn btn-primary w-100 mt-3" disabled={gonderiliyor}>
+              {gonderiliyor ? 'Kaydediliyor…' : 'Şifreyi değiştir'}
+            </button>
+          </form>
+        )}
       </div>
     </div>
   );

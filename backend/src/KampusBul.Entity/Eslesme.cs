@@ -28,6 +28,11 @@ public class Eslesme
     public string? TalepAciklamasi { get; set; }
     public string? RedNedeni { get; set; }
 
+    /// <summary>
+    /// Eşleşmeyi "Engelle" ile kapatan taraf. Bulan kişi engellediyse aynı kişi bu eşyaya yeniden talep açamaz.
+    /// </summary>
+    public int? EngelleyenKullaniciId { get; set; }
+
     public DateTime OlusturmaTarihi { get; set; }
     public DateTime? TalepTarihi { get; set; }
     public DateTime? KararTarihi { get; set; }
@@ -81,6 +86,9 @@ public class TeslimKaydi
 
     /// <summary>Bulan kişi, kartın üzerindeki adın hesap adıyla eşleştiğini onayladı.</summary>
     public bool AdKontroluYapildi { get; set; }
+
+    /// <summary>Eşya kampüs güvenlik biriminden alındı; teslimi sahibi onayladı (teslim kodu kullanılmadı).</summary>
+    public bool GuvenlikBirimindenAlindi { get; set; }
     public DateTime? TeslimTarihi { get; set; }
 }
 

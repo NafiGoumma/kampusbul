@@ -16,6 +16,12 @@ public interface IYoneticiServisi
     Task UygunBulAsync(int yoneticiId, int esyaId, CancellationToken ct = default);
     Task YenidenYayinlaAsync(int yoneticiId, int esyaId, CancellationToken ct = default);
     Task<IstatistikDto> IstatistiklerAsync(CancellationToken ct = default);
+
+    /// <summary>Eşleşmelerde karşı tarafın bildirilmesi (buluşma güvenliği / anlaşmazlık).</summary>
+    Task<IReadOnlyList<KullaniciBildirimiDto>> KullaniciBildirimleriAsync(bool yalnizcaIncelenmemis, CancellationToken ct = default);
+    Task BildirimIncelendiAsync(int bildirimId, CancellationToken ct = default);
+    /// <summary>Bildirilen eşleşmeyi kapatır (mesajlaşma durur, teslim kodu geçersizleşir).</summary>
+    Task EslesmeyiKapatAsync(int yoneticiId, int eslesmeId, CancellationToken ct = default);
 }
 
 public sealed class YoneticiServisi : IYoneticiServisi
@@ -132,6 +138,85 @@ public sealed class YoneticiServisi : IYoneticiServisi
         await _bildirim.EkleAsync(e.KullaniciId, BildirimTuru.Sistem, "İlanınız yeniden yayında",
             $"\"{e.Baslik}\" ilanınız yönetici tarafından yeniden yayına alındı.", esya: e, gonderenId: yoneticiId, ct: ct);
         await _uow.KaydetAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<KullaniciBildirimiDto>> KullaniciBildirimleriAsync(bool yalnizcaIncelenmemis, CancellationToken ct = default)
+    {
+        // Her bildirim her yöneticiye ayrı satır olarak düşer; (bildiren, eşleşme) çiftine göre tekilleştirilir.
+        // "İncelendi" = o çiftin tüm kopyaları okundu.
+        var satirlar = await _uow.Bildirimler.SorguIzlemesiz()
+            .Where(b => b.Tur == BildirimTuru.KullaniciBildirimi && b.IlgiliEslesmeId != null && b.GonderenKullaniciId != null)
+            .Select(b => new
+            {
+                b.Id,
+                EslesmeId = b.IlgiliEslesmeId!.Value,
+                GonderenId = b.GonderenKullaniciId!.Value,
+                b.Icerik,
+                b.OlusturmaTarihi,
+                b.Okundu,
+                Baslik = b.IlgiliEslesme!.BulunanEsya!.Baslik,
+                BulanId = b.IlgiliEslesme.BulunanEsya.KullaniciId,
+                b.IlgiliEslesme.KaybedenKullaniciId,
+                b.IlgiliEslesme.Durum
+            })
+            .ToListAsync(ct);
+
+        var kullaniciIdleri = satirlar.SelectMany(s => new[] { s.GonderenId, s.BulanId, s.KaybedenKullaniciId }).Distinct().ToList();
+        var numaralar = await _uow.Kullanicilar.SorguIzlemesiz()
+            .Where(u => kullaniciIdleri.Contains(u.Id))
+            .ToDictionaryAsync(u => u.Id, u => u.OgrenciNo, ct);
+
+        var liste = satirlar
+            .GroupBy(s => (s.EslesmeId, s.GonderenId))
+            .Select(g =>
+            {
+                var s = g.OrderBy(x => x.Id).First();
+                var bildirilenId = s.GonderenId == s.BulanId ? s.KaybedenKullaniciId : s.BulanId;
+                return new KullaniciBildirimiDto(
+                    s.Id, s.EslesmeId, s.Baslik,
+                    numaralar.GetValueOrDefault(s.GonderenId, "?"),
+                    numaralar.GetValueOrDefault(bildirilenId, "?"),
+                    s.Icerik, s.OlusturmaTarihi, s.Durum, Etiketler.Durum(s.Durum),
+                    g.All(x => x.Okundu));
+            })
+            .Where(d => !yalnizcaIncelenmemis || !d.Incelendi)
+            .OrderBy(d => d.Incelendi).ThenByDescending(d => d.Tarih)
+            .ToList();
+        return liste;
+    }
+
+    public async Task BildirimIncelendiAsync(int bildirimId, CancellationToken ct = default)
+    {
+        var b = await _uow.Bildirimler.SorguIzlemesiz()
+                    .FirstOrDefaultAsync(x => x.Id == bildirimId && x.Tur == BildirimTuru.KullaniciBildirimi, ct)
+                ?? throw new BulunamadiHatasi("Bildirim bulunamadı.");
+        await _uow.Bildirimler.Sorgu()
+            .Where(x => x.Tur == BildirimTuru.KullaniciBildirimi && x.IlgiliEslesmeId == b.IlgiliEslesmeId && x.GonderenKullaniciId == b.GonderenKullaniciId)
+            .ExecuteUpdateAsync(s => s.SetProperty(x => x.Okundu, true), ct);
+    }
+
+    public async Task EslesmeyiKapatAsync(int yoneticiId, int eslesmeId, CancellationToken ct = default)
+    {
+        var e = await _uow.Eslesmeler.Sorgu()
+                    .Include(x => x.BulunanEsya).Include(x => x.KayipEsya).Include(x => x.TeslimKaydi)
+                    .FirstOrDefaultAsync(x => x.Id == eslesmeId, ct)
+                ?? throw new BulunamadiHatasi("Eşleşme bulunamadı.");
+        if (DurumMakinesi.SonDurumMu(e.Durum)) throw new IsKuraliHatasi("Eşleşme zaten kapalı.", cakisma: true);
+
+        var simdi = _saat.GetUtcNow().UtcDateTime;
+        await using var islem = await _uow.IslemBaslatAsync(ct);
+        DurumMakinesi.GecisYap(e, EslesmeDurumu.Iptal, simdi);
+        if (e.TeslimKaydi is not null) { e.TeslimKaydi.KodOzeti = null; e.TeslimKaydi.KodGecerlilikBitis = null; }
+        foreach (var alici in new[] { e.KaybedenKullaniciId, e.BulunanEsya!.KullaniciId })
+        {
+            await _bildirim.EkleAsync(alici, BildirimTuru.EslesmeIptal, "Eşleşme yönetici tarafından kapatıldı",
+                $"\"{e.BulunanEsya.Baslik}\" eşleşmesi bir bildirim üzerine yönetici tarafından kapatıldı.",
+                esya: e.BulunanEsya, eslesme: e, gonderenId: yoneticiId, ct: ct);
+        }
+        await _uow.KaydetAsync(ct);
+        await IlanDurumGuncelleyici.GuncelleAsync(_uow, simdi, ct, e.BulunanEsya, e.KayipEsya);
+        await _uow.KaydetAsync(ct);
+        await islem.CommitAsync(ct);
     }
 
     public async Task<IstatistikDto> IstatistiklerAsync(CancellationToken ct = default)

@@ -162,7 +162,28 @@ export function EslesmeDetaySayfasi() {
             </section>
           )}
 
-          {e.karsiTarafAdSoyad && e.durum === 'Onaylandi' && (
+          {b.guvenligeBirakildi && e.durum === 'Onaylandi' && (
+            <section className="card card-body border-warning" aria-labelledby="guvenlik-baslik">
+              <h2 id="guvenlik-baslik" className="h6">Eşya kampüs güvenlik biriminde</h2>
+              {bulan ? (
+                <p className="small mb-0">Eşyayı güvenliğe bıraktınız. Sahibi ({e.karsiTarafAdSoyad}) öğrenci kartıyla alıp teslimi onaylayacak; buluşmanız gerekmez.</p>
+              ) : (
+                <>
+                  <p className="small">
+                    Eşyanızı <strong>öğrenci kartınızla</strong> kampüs güvenlik biriminden alın. Aldıktan sonra aşağıdaki düğmeyle teslimi onaylayın;
+                    teslim kodu gerekmez.
+                  </p>
+                  <OnayliDugme className="btn btn-success align-self-start" disabled={mesgul}
+                    onayMetni="Eşyanızı güvenlik biriminden teslim aldınız mı?"
+                    onOnay={() => islem(() => eslesmeApi.guvenliktenTeslimAldim(e.id), 'Teslim kayda geçti.')}>
+                    Teslim aldım
+                  </OnayliDugme>
+                </>
+              )}
+            </section>
+          )}
+
+          {e.karsiTarafAdSoyad && e.durum === 'Onaylandi' && !b.guvenligeBirakildi && (
             <section className="card card-body">
               <h2 className="h6">Buluşma</h2>
               <p className="mb-1">{bulan ? 'Eşyanın sahibi' : 'Eşyayı bulan kişi'}: <strong>{e.karsiTarafAdSoyad}</strong></p>
@@ -179,7 +200,7 @@ export function EslesmeDetaySayfasi() {
                 Mesajlar{e.okunmamisMesajSayisi > 0 && <span className="badge text-bg-warning ms-1">{e.okunmamisMesajSayisi}</span>}
               </Link>
             )}
-            {(e.islemler.teslimKoduOlusturabilir || (bulan && e.durum === 'Onaylandi')) && (
+            {(e.islemler.teslimKoduOlusturabilir || (bulan && e.durum === 'Onaylandi' && !b.guvenligeBirakildi)) && (
               <Link className="btn btn-primary" to={`/teslim/${e.id}`}>{bulan ? 'Teslim kodunu gir' : 'Teslim kodum'}</Link>
             )}
             {e.islemler.iptalEdebilir && (
@@ -192,9 +213,84 @@ export function EslesmeDetaySayfasi() {
               </OnayliDugme>
             )}
           </div>
+
+          {(e.islemler.bildirebilir || e.islemler.engelleyebilir) && (
+            <SorunBolumu eslesme={e} onGuncel={setE} />
+          )}
         </div>
       </div>
     </>
+  );
+}
+
+/** Buluşmada güvenlik / anlaşmazlık: karşı tarafı yöneticiye bildir ya da eşleşmeyi kapat (engelle). */
+function SorunBolumu({ eslesme, onGuncel }) {
+  const [acik, setAcik] = useState(false);
+  const [neden, setNeden] = useState('');
+  const [durum, setDurum] = useState({ tamam: '', hata: '' });
+  const [mesgul, setMesgul] = useState(false);
+
+  async function bildir(ev) {
+    ev.preventDefault();
+    setMesgul(true);
+    try {
+      const r = await eslesmeApi.bildir(eslesme.id, neden.trim());
+      setDurum({ tamam: r.mesaj, hata: '' });
+      setAcik(false);
+    } catch (h) {
+      setDurum({ tamam: '', hata: hataMetni(h) });
+    } finally {
+      setMesgul(false);
+    }
+  }
+
+  async function engelle() {
+    setMesgul(true);
+    try {
+      onGuncel(await eslesmeApi.engelle(eslesme.id));
+      setDurum({ tamam: 'Eşleşme kapatıldı; mesajlaşma sona erdi.', hata: '' });
+    } catch (h) {
+      setDurum({ tamam: '', hata: hataMetni(h) });
+    } finally {
+      setMesgul(false);
+    }
+  }
+
+  return (
+    <section id="sorun" className="border-top pt-3" aria-labelledby="sorun-baslik">
+      <h2 id="sorun-baslik" className="h6">Bir sorun mu var?</h2>
+      <p className="small text-body-secondary">
+        Rahatsız edici davranış, şüpheli talep ya da buluşmada güvenlik sorunu yaşarsanız yöneticiye bildirin.
+        Acil durumlarda kampüs güvenliğine veya 112'ye başvurun.
+      </p>
+      <Uyari tur="success">{durum.tamam}</Uyari>
+      <Uyari>{durum.hata}</Uyari>
+      {acik ? (
+        <form onSubmit={bildir} className="card card-body mb-2" aria-label="Karşı tarafı bildir">
+          <label htmlFor="bildir-neden" className="form-label">Ne oldu?</label>
+          <textarea id="bildir-neden" className="form-control mb-2" rows={3} minLength={5} maxLength={500}
+            value={neden} onChange={(ev) => setNeden(ev.target.value)} />
+          <div className="d-flex gap-2">
+            <button type="submit" className="btn btn-danger" disabled={mesgul || neden.trim().length < 5}>Yöneticiye bildir</button>
+            <button type="button" className="btn btn-secondary" onClick={() => setAcik(false)}>Vazgeç</button>
+          </div>
+        </form>
+      ) : (
+        <div className="d-flex flex-wrap gap-2">
+          {eslesme.islemler.bildirebilir && !durum.tamam && (
+            <button type="button" className="btn btn-outline-danger" onClick={() => setAcik(true)}>Karşı tarafı bildir</button>
+          )}
+          {eslesme.islemler.engelleyebilir && (
+            <OnayliDugme disabled={mesgul} onOnay={engelle}
+              onayMetni={eslesme.rolum === 'Bulan'
+                ? 'Eşleşme kapanacak ve bu kişi eşyanıza bir daha talep açamayacak. Emin misiniz?'
+                : 'Eşleşme kapanacak ve mesajlaşma sona erecek. Emin misiniz?'}>
+              Engelle
+            </OnayliDugme>
+          )}
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -240,8 +336,13 @@ export function TeslimKoduSayfasi() {
         <SayfaBasligi alt="Tek kullanımlık kod girildiğinde teslim kayda geçer.">Teslim kodu</SayfaBasligi>
         <Uyari>{hata}</Uyari>
         {e.durum !== 'Onaylandi' && <Uyari tur="info">Teslim kodu yalnızca sahiplik doğrulandıktan sonra kullanılabilir.</Uyari>}
+        {e.bulunanEsya.guvenligeBirakildi && e.durum === 'Onaylandi' && (
+          <Uyari tur="warning">
+            Eşya kampüs güvenlik biriminde; teslim kodu gerekmez. <Link to={`/eslesmeler/${id}`}>Eşleşmeye dön</Link>
+          </Uyari>
+        )}
 
-        {!bulan && e.durum === 'Onaylandi' && (
+        {!bulan && e.durum === 'Onaylandi' && !e.bulunanEsya.guvenligeBirakildi && (
           <section className="card card-body text-center">
             <p>Buluşmada eşyayı aldığınız anda bu kodu bulan kişiye <strong>söyleyin</strong>. Kodu önceden paylaşmayın.</p>
             {kod ? (
@@ -261,7 +362,7 @@ export function TeslimKoduSayfasi() {
           </section>
         )}
 
-        {bulan && e.durum === 'Onaylandi' && (
+        {bulan && e.durum === 'Onaylandi' && !e.bulunanEsya.guvenligeBirakildi && (
           <form className="card card-body" onSubmit={teslimEt} noValidate>
             {!e.teslimKoduOlusturuldu && (
               <Uyari tur="info">Eşyanın sahibi henüz teslim kodu oluşturmadı. Buluşmada kodu oluşturup size söylemesini isteyin.</Uyari>
@@ -374,6 +475,9 @@ export function MesajDetaySayfasi() {
             <button type="submit" className="btn btn-primary" disabled={gonderiliyor || !metin.trim()}>Gönder</button>
           </form>
         ) : eslesme && <Uyari tur="secondary">Bu eşleşmede mesajlaşma kapalı.</Uyari>}
+        {eslesme?.islemler.bildirebilir && (
+          <p className="small mt-3">Rahatsız edici bir durum mu var? <Link to={`/eslesmeler/${id}`}>Karşı tarafı bildirin ya da engelleyin</Link>.</p>
+        )}
       </div>
     </div>
   );

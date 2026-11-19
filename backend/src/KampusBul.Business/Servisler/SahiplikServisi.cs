@@ -29,24 +29,34 @@ public interface ISahiplikServisi
     Task<EslesmeDto> IptalEtAsync(int kullaniciId, int eslesmeId, CancellationToken ct = default);
     Task<TeslimKoduDto> TeslimKoduOlusturAsync(int kullaniciId, int eslesmeId, CancellationToken ct = default);
     Task<EslesmeDto> TeslimEtAsync(int kullaniciId, int eslesmeId, string kod, bool adKontroluYapildi, CancellationToken ct = default);
+    /// <summary>Eşya kampüs güvenliğine bırakıldıysa: sahibi eşyayı aldığını onaylar → Teslim Edildi.</summary>
+    Task<EslesmeDto> GuvenliktenTeslimAldimAsync(int kullaniciId, int eslesmeId, CancellationToken ct = default);
+    /// <summary>Eşleşmedeki karşı tarafı yöneticiye bildirir.</summary>
+    Task BildirAsync(int kullaniciId, int eslesmeId, string neden, CancellationToken ct = default);
+    /// <summary>Açık eşleşmeyi kapatır ve mesajlaşmayı durdurur; bulan engellediyse aynı kişi bu eşyaya yeniden talep açamaz.</summary>
+    Task<EslesmeDto> EngelleAsync(int kullaniciId, int eslesmeId, CancellationToken ct = default);
 }
 
 public sealed class SahiplikServisi : ISahiplikServisi
 {
     public const string RolBulan = "Bulan";
     public const string RolKaybeden = "Kaybeden";
+    private const string GuvenlikteMesaji =
+        "Eşya kampüs güvenlik biriminde; teslim kodu kullanılmaz. Sahibi eşyayı güvenlikten aldıktan sonra \"Teslim aldım\" der.";
 
     private readonly IUnitOfWork _uow;
     private readonly IBildirimServisi _bildirim;
+    private readonly IKullaniciSorgulari _kullanicilar;
     private readonly TimeProvider _saat;
     private readonly IlanAyarlari _ilan;
     private readonly TeslimAyarlari _teslim;
 
-    public SahiplikServisi(IUnitOfWork uow, IBildirimServisi bildirim, TimeProvider saat,
+    public SahiplikServisi(IUnitOfWork uow, IBildirimServisi bildirim, IKullaniciSorgulari kullanicilar, TimeProvider saat,
         IOptions<IlanAyarlari> ilan, IOptions<TeslimAyarlari> teslim)
     {
         _uow = uow;
         _bildirim = bildirim;
+        _kullanicilar = kullanicilar;
         _saat = saat;
         _ilan = ilan.Value;
         _teslim = teslim.Value;
@@ -109,6 +119,8 @@ public sealed class SahiplikServisi : ISahiplikServisi
         var oncekiler = await _uow.Eslesmeler.Sorgu()
             .Where(e => e.BulunanEsyaId == bulunan.Id && e.KaybedenKullaniciId == kullaniciId)
             .ToListAsync(ct);
+        if (oncekiler.Any(e => e.EngelleyenKullaniciId == bulunan.KullaniciId))
+            throw new IsKuraliHatasi("Bu eşya için talep açamazsınız.", cakisma: true);
         if (oncekiler.Any(e => e.Durum is EslesmeDurumu.TalepEdildi or EslesmeDurumu.Onaylandi))
             throw new IsKuraliHatasi("Bu eşya için zaten açık bir talebiniz var.", cakisma: true);
         if (oncekiler.Count(e => e.Durum == EslesmeDurumu.Reddedildi) >= _ilan.MaksReddedilenTalep)
@@ -278,6 +290,8 @@ public sealed class SahiplikServisi : ISahiplikServisi
         if (e.KaybedenKullaniciId != kullaniciId) throw new YetkiHatasi("Teslim kodunu yalnızca eşyanın sahibi oluşturabilir.");
         if (e.Durum != EslesmeDurumu.Onaylandi || e.TeslimKaydi is null)
             throw new IsKuraliHatasi("Teslim kodu yalnızca sahiplik doğrulandıktan sonra oluşturulabilir.", cakisma: true);
+        if (e.BulunanEsya!.GuvenligeBirakildi)
+            throw new IsKuraliHatasi(GuvenlikteMesaji, cakisma: true);
 
         var ust = (int)Math.Pow(10, _teslim.KodUzunlugu);
         var kod = RandomNumberGenerator.GetInt32(0, ust).ToString($"D{_teslim.KodUzunlugu}");
@@ -301,6 +315,7 @@ public sealed class SahiplikServisi : ISahiplikServisi
         if (bulunan.KullaniciId != kullaniciId) throw new YetkiHatasi("Teslim kodunu eşyayı bulan kişi girer.");
         if (e.Durum != EslesmeDurumu.Onaylandi || e.TeslimKaydi is null)
             throw new IsKuraliHatasi("Teslim yalnızca sahiplik doğrulandıktan sonra yapılabilir.", cakisma: true);
+        if (bulunan.GuvenligeBirakildi) throw new IsKuraliHatasi(GuvenlikteMesaji, cakisma: true);
         if (!adKontroluYapildi)
             throw new IsKuraliHatasi("Teslimden önce öğrenci kartındaki adın hesap adıyla aynı olduğunu kontrol edin.");
 
@@ -333,11 +348,32 @@ public sealed class SahiplikServisi : ISahiplikServisi
                 : "Teslim kodu çok kez hatalı girildi ve iptal edildi. Eşyanın sahibi yeni kod oluşturmalı.");
         }
 
-        await using var islem = await _uow.IslemBaslatAsync(ct);
-        var simdi = Simdi;
         kayit.KodKullanildi = true;
         kayit.KodOzeti = null; // tek kullanımlık
         kayit.AdKontroluYapildi = true;
+        return await TeslimiTamamlaAsync(kullaniciId, e, kayit, ct);
+    }
+
+    public async Task<EslesmeDto> GuvenliktenTeslimAldimAsync(int kullaniciId, int eslesmeId, CancellationToken ct = default)
+    {
+        var e = await YukleAsync(eslesmeId, kullaniciId, ct);
+        if (e.KaybedenKullaniciId != kullaniciId) throw new YetkiHatasi("Bu onayı yalnızca eşyanın sahibi verebilir.");
+        if (!e.BulunanEsya!.GuvenligeBirakildi)
+            throw new IsKuraliHatasi("Eşya güvenlik birimine bırakılmamış; teslim, bulan kişiyle buluşup teslim koduyla yapılır.");
+        if (e.Durum != EslesmeDurumu.Onaylandi || e.TeslimKaydi is null)
+            throw new IsKuraliHatasi("Teslim yalnızca sahiplik doğrulandıktan sonra yapılabilir.", cakisma: true);
+
+        e.TeslimKaydi.GuvenlikBirimindenAlindi = true;
+        e.TeslimKaydi.KodOzeti = null;
+        return await TeslimiTamamlaAsync(kullaniciId, e, e.TeslimKaydi, ct);
+    }
+
+    /// <summary>Teslimi kayda geçirir; eşya ve kayıp ilanını kapatır, diğer açık eşleşmeleri iptal eder.</summary>
+    private async Task<EslesmeDto> TeslimiTamamlaAsync(int kullaniciId, Eslesme e, TeslimKaydi kayit, CancellationToken ct)
+    {
+        var bulunan = e.BulunanEsya!;
+        await using var islem = await _uow.IslemBaslatAsync(ct);
+        var simdi = Simdi;
         kayit.TeslimTarihi = simdi;
 
         DurumMakinesi.GecisYap(e, EslesmeDurumu.TeslimEdildi, simdi);
@@ -376,6 +412,56 @@ public sealed class SahiplikServisi : ISahiplikServisi
 
         await _uow.KaydetAsync(ct);
         await IlanDurumGuncelleyici.GuncelleAsync(_uow, simdi, ct, etkilenenIlanlar.ToArray());
+        await _uow.KaydetAsync(ct);
+        await islem.CommitAsync(ct);
+        return await DetayAsync(kullaniciId, e.Id, ct);
+    }
+
+    // ------------------------------------------------------------------ Bildir / engelle (eşleşme bazlı)
+
+    public async Task BildirAsync(int kullaniciId, int eslesmeId, string neden, CancellationToken ct = default)
+    {
+        var e = await YukleAsync(eslesmeId, kullaniciId, ct);
+        if (e.Durum == EslesmeDurumu.Onerildi)
+            throw new IsKuraliHatasi("Henüz karşı tarafla bir etkileşim yok; bildirilecek bir durum bulunmuyor.");
+
+        var dahaOnce = await _uow.Bildirimler.SorguIzlemesiz().AnyAsync(b =>
+            b.Tur == BildirimTuru.KullaniciBildirimi && b.IlgiliEslesmeId == e.Id && b.GonderenKullaniciId == kullaniciId, ct);
+        if (dahaOnce) throw new IsKuraliHatasi("Bu eşleşmeyi zaten bildirdiniz; yönetici inceleyecek.", cakisma: true);
+
+        var yoneticiler = await _kullanicilar.YoneticiIdleriAsync(ct);
+        var temiz = TelefonMaskeleyici.Maskele(neden.Trim());
+        var bulunan = e.BulunanEsya!;
+        var rol = bulunan.KullaniciId == kullaniciId ? "eşyayı bulan kişi" : "sahiplik talep eden kişi";
+        foreach (var y in yoneticiler)
+        {
+            await _bildirim.EkleAsync(y, BildirimTuru.KullaniciBildirimi, "Kullanıcı bildirimi",
+                $"\"{bulunan.Baslik}\" eşleşmesinde {rol} karşı tarafı bildirdi. Neden: {temiz}",
+                esya: bulunan, eslesme: e, gonderenId: kullaniciId, ct: ct);
+        }
+        await _uow.KaydetAsync(ct);
+    }
+
+    public async Task<EslesmeDto> EngelleAsync(int kullaniciId, int eslesmeId, CancellationToken ct = default)
+    {
+        var e = await YukleAsync(eslesmeId, kullaniciId, ct);
+        if (e.Durum is not (EslesmeDurumu.TalepEdildi or EslesmeDurumu.Onaylandi))
+            throw new IsKuraliHatasi("Yalnızca açık bir eşleşme engellenebilir.", cakisma: true);
+
+        var bulunan = e.BulunanEsya!;
+        var bulanMi = bulunan.KullaniciId == kullaniciId;
+
+        await using var islem = await _uow.IslemBaslatAsync(ct);
+        DurumMakinesi.GecisYap(e, EslesmeDurumu.Iptal, Simdi);
+        e.EngelleyenKullaniciId = kullaniciId;
+        if (e.TeslimKaydi is not null) KoduGecersizKil(e.TeslimKaydi);
+
+        await _bildirim.EkleAsync(bulanMi ? e.KaybedenKullaniciId : bulunan.KullaniciId, BildirimTuru.EslesmeIptal,
+            "Eşleşme kapatıldı", $"\"{bulunan.Baslik}\" eşleşmesi karşı tarafça kapatıldı; mesajlaşma sona erdi.",
+            esya: bulunan, eslesme: e, ct: ct);
+
+        await _uow.KaydetAsync(ct);
+        await IlanDurumGuncelleyici.GuncelleAsync(_uow, Simdi, ct, bulunan, e.KayipEsya);
         await _uow.KaydetAsync(ct);
         await islem.CommitAsync(ct);
         return await DetayAsync(kullaniciId, e.Id, ct);
@@ -446,14 +532,19 @@ public sealed class SahiplikServisi : ISahiplikServisi
         if (e.Durum is EslesmeDurumu.Onaylandi or EslesmeDurumu.TeslimEdildi)
             karsiTaraf = bulanMi ? e.KaybedenKullanici?.AdSoyad : bulunan.Kullanici?.AdSoyad;
 
+        var onayli = e.Durum == EslesmeDurumu.Onaylandi;
+        var guvenlikte = bulunan.GuvenligeBirakildi;
         var islemler = new EslesmeIslemleriDto(
             TalepEdebilir: !bulanMi && e.Durum == EslesmeDurumu.Onerildi && etkin,
             KararVerebilir: bulanMi && e.Durum == EslesmeDurumu.TalepEdildi && bulunan.Durum != EsyaDurumu.SahiplikDogrulandi,
             IptalEdebilir: bulanMi
-                ? e.Durum == EslesmeDurumu.Onaylandi
+                ? onayli
                 : e.Durum is EslesmeDurumu.Onerildi or EslesmeDurumu.TalepEdildi or EslesmeDurumu.Onaylandi,
-            TeslimKoduOlusturabilir: !bulanMi && e.Durum == EslesmeDurumu.Onaylandi,
-            TeslimAlabilir: bulanMi && e.Durum == EslesmeDurumu.Onaylandi && kodGecerli);
+            TeslimKoduOlusturabilir: !bulanMi && onayli && !guvenlikte,
+            TeslimAlabilir: bulanMi && onayli && kodGecerli && !guvenlikte,
+            GuvenliktenTeslimAlabilir: !bulanMi && onayli && guvenlikte,
+            Bildirebilir: e.Durum != EslesmeDurumu.Onerildi,
+            Engelleyebilir: e.Durum is EslesmeDurumu.TalepEdildi or EslesmeDurumu.Onaylandi);
 
         return new EslesmeDto(
             e.Id, e.Durum, Etiketler.Durum(e.Durum), e.Kaynak, rol,

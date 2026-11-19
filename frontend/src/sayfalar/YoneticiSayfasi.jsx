@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { yoneticiApi } from '../api/hizmetler';
 import Grafik from '../bilesenler/Grafik';
-import { IlanDurumRozeti, KorumaliResim, SayfaBasligi, TurRozeti, Uyari, Yukleniyor } from '../bilesenler/Ortak';
+import { IlanDurumRozeti, KorumaliResim, OnayliDugme, SayfaBasligi, TurRozeti, Uyari, Yukleniyor } from '../bilesenler/Ortak';
 import { hataMetni, zamanBicimle } from '../yardimcilar/bicim';
 
 const AYLAR = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
@@ -157,9 +157,68 @@ function IlanDenetimi() {
   );
 }
 
+function KullaniciBildirimleri() {
+  const [yalnizYeni, setYalnizYeni] = useState(true);
+  const [liste, setListe] = useState(null);
+  const [hata, setHata] = useState('');
+
+  const yukle = useCallback(() => {
+    setHata('');
+    return yoneticiApi.kullaniciBildirimleri(yalnizYeni).then(setListe).catch((h) => setHata(hataMetni(h)));
+  }, [yalnizYeni]);
+  useEffect(() => { setListe(null); yukle(); }, [yukle]);
+
+  async function islem(fn) {
+    setHata('');
+    try { await fn(); await yukle(); } catch (h) { setHata(hataMetni(h)); }
+  }
+
+  return (
+    <>
+      <h2 className="visually-hidden">Kullanıcı bildirimleri</h2>
+      <p className="small text-body-secondary">Eşleşmelerde öğrencilerin birbirini bildirmesi (buluşma güvenliği, rahatsız edici davranış, şüpheli talep).</p>
+      <div className="form-check form-switch mb-3">
+        <input id="yalnizYeni" type="checkbox" role="switch" className="form-check-input" checked={yalnizYeni} onChange={(e) => setYalnizYeni(e.target.checked)} />
+        <label htmlFor="yalnizYeni" className="form-check-label">Yalnızca incelenmemişler</label>
+      </div>
+      <Uyari>{hata}</Uyari>
+      {!liste && !hata && <Yukleniyor />}
+      {liste?.length === 0 && <p>{yalnizYeni ? 'İncelenmemiş bildirim yok.' : 'Hiç kullanıcı bildirimi yok.'}</p>}
+      {liste?.length > 0 && (
+        <ul className="list-unstyled">
+          {liste.map((b) => (
+            <li key={b.bildirimId} className="card card-body mb-3">
+              <div className="d-flex flex-wrap gap-1 mb-1">
+                {!b.incelendi && <span className="badge text-bg-warning">İncelenmedi</span>}
+                <span className="badge text-bg-light border">Eşleşme: {b.eslesmeDurumEtiketi}</span>
+              </div>
+              <h3 className="h6 mb-1">{b.esyaBaslik}</h3>
+              <p className="small mb-1">{b.neden}</p>
+              <p className="small text-body-secondary mb-2">
+                Bildiren öğrenci no: {b.bildirenOgrenciNo} · Bildirilen öğrenci no: {b.bildirilenOgrenciNo} · {zamanBicimle(b.tarih)}
+              </p>
+              <div className="d-flex flex-wrap gap-2">
+                {['TalepEdildi', 'Onaylandi', 'Onerildi'].includes(b.eslesmeDurumu) && (
+                  <OnayliDugme className="btn btn-sm btn-outline-danger" onayMetni="Eşleşme kapatılsın mı?"
+                    onOnay={() => islem(() => yoneticiApi.eslesmeyiKapat(b.eslesmeId))}>Eşleşmeyi kapat</OnayliDugme>
+                )}
+                {!b.incelendi && (
+                  <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => islem(() => yoneticiApi.bildirimIncelendi(b.bildirimId))}>
+                    İncelendi
+                  </button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
 export default function YoneticiSayfasi() {
   const [sekme, setSekme] = useState('istatistik');
-  const sekmeler = [['istatistik', 'İstatistikler'], ['denetim', 'İlan denetimi']];
+  const sekmeler = [['istatistik', 'İstatistikler'], ['denetim', 'İlan denetimi'], ['kullanici', 'Kullanıcı bildirimleri']];
 
   return (
     <>
@@ -171,7 +230,9 @@ export default function YoneticiSayfasi() {
         ))}
       </div>
       <div id={`panel-${sekme}`} role="tabpanel" aria-labelledby={`sekme-${sekme}`}>
-        {sekme === 'istatistik' ? <Istatistikler /> : <IlanDenetimi />}
+        {sekme === 'istatistik' && <Istatistikler />}
+        {sekme === 'denetim' && <IlanDenetimi />}
+        {sekme === 'kullanici' && <KullaniciBildirimleri />}
       </div>
     </>
   );

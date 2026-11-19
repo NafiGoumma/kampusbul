@@ -24,6 +24,9 @@ public interface IKimlikServisi
     Task DogrulamaTekrarGonderAsync(string eposta, CancellationToken ct = default);
     Task<GirisSonucu> GirisAsync(GirisDto dto, CancellationToken ct = default);
     Task<KullaniciDto> BenAsync(int kullaniciId, CancellationToken ct = default);
+    /// <summary>"Şifremi unuttum": hesap varsa ve doğrulanmışsa sıfırlama bağlantısı gönderir; her durumda sessizce döner.</summary>
+    Task SifreSifirlamaIsteAsync(string eposta, CancellationToken ct = default);
+    Task SifreSifirlaAsync(SifreSifirlaDto dto, CancellationToken ct = default);
 }
 
 public sealed class KimlikServisi : IKimlikServisi
@@ -140,6 +143,51 @@ public sealed class KimlikServisi : IKimlikServisi
         var k = await _kullanicilar.FindByIdAsync(kullaniciId.ToString()) ?? throw new BulunamadiHatasi("Kullanıcı bulunamadı.");
         var roller = (await _kullanicilar.GetRolesAsync(k)).ToList();
         return new KullaniciDto(k.Id, k.OgrenciNo, k.Ad, k.Soyad, k.Email ?? string.Empty, roller);
+    }
+
+    public async Task SifreSifirlamaIsteAsync(string eposta, CancellationToken ct = default)
+    {
+        // Hesabın var olup olmadığı yanıttan anlaşılmamalı (kullanıcı adı numaralandırmaya karşı).
+        var kullanici = await _kullanicilar.FindByEmailAsync(eposta.Trim());
+        if (kullanici is null || !kullanici.EmailConfirmed) return;
+
+        var token = await _kullanicilar.GeneratePasswordResetTokenAsync(kullanici);
+        var kod = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
+        var baglanti = $"{_ayar.OnYuzAdresi.TrimEnd('/')}/sifre-sifirla?kullanici={kullanici.Id}&kod={kod}";
+        try
+        {
+            await _eposta.GonderAsync(kullanici.Email!, "KampüsBul: Şifre sıfırlama",
+                EpostaSablonu.Olustur("Şifre sıfırlama",
+                    $"Merhaba {kullanici.Ad},\nŞifrenizi sıfırlamak için aşağıdaki bağlantıyı kullanın. Bağlantı 24 saat geçerlidir ve bir kez kullanılabilir.\n" +
+                    "Bu isteği siz yapmadıysanız e-postayı yok sayın; şifreniz değişmez.",
+                    baglanti, "Yeni şifre belirle"), ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _log.LogError(ex, "Şifre sıfırlama e-postası gönderilemedi (kullanıcı {Id}).", kullanici.Id);
+        }
+    }
+
+    public async Task SifreSifirlaAsync(SifreSifirlaDto dto, CancellationToken ct = default)
+    {
+        const string gecersiz = "Sıfırlama bağlantısı geçersiz ya da süresi dolmuş. Yeni bağlantı isteyin.";
+        var kullanici = await _kullanicilar.FindByIdAsync(dto.KullaniciId.ToString()) ?? throw new IsKuraliHatasi(gecersiz);
+
+        string token;
+        try { token = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(dto.Kod)); }
+        catch (FormatException) { throw new IsKuraliHatasi(gecersiz); }
+
+        var sonuc = await _kullanicilar.ResetPasswordAsync(kullanici, token, dto.YeniSifre);
+        if (!sonuc.Succeeded)
+        {
+            var sifreHatasi = sonuc.Errors.Any(e => e.Code.StartsWith("Password", StringComparison.Ordinal));
+            throw new IsKuraliHatasi(sifreHatasi ? IdentityHatalari(sonuc) : gecersiz);
+        }
+
+        // Şifre sıfırlandı: hatalı giriş kilidini kaldır.
+        await _kullanicilar.ResetAccessFailedCountAsync(kullanici);
+        await _kullanicilar.SetLockoutEndDateAsync(kullanici, null);
+        _log.LogInformation("Kullanıcı {Id} şifresini sıfırladı.", kullanici.Id);
     }
 
     private async Task DogrulamaEpostasiGonderAsync(Kullanici kullanici, CancellationToken ct)

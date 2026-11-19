@@ -122,6 +122,10 @@ public class EsyalarController : ControllerBase
         }
     }
 
+    /// <summary>Bulan kişi: eşyayı kampüs güvenlik birimine bıraktığını işaretler (değerli eşyalar için önerilir).</summary>
+    [HttpPost("{id:int}/guvenlige-birakildi")]
+    public Task<EsyaDetayDto> GuvenligeBirakildi(int id, CancellationToken ct) => _esya.GuvenligeBirakAsync(User.KullaniciId(), id, ct);
+
     /// <summary>"Uygunsuz ilan bildir": yönetici incelemesine düşer.</summary>
     [HttpPost("{id:int}/sikayet")]
     public async Task<ActionResult<MesajYanitiDto>> Sikayet(int id, SikayetDto dto, CancellationToken ct)

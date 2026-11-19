@@ -6,7 +6,9 @@ import {
   BildirimlerSayfasi, EslesmeDetaySayfasi, EslesmelerSayfasi, MesajDetaySayfasi, MesajlarSayfasi, TeslimKoduSayfasi
 } from './sayfalar/EslesmeSayfalari';
 import { IlanDetaySayfasi, IlanlarimSayfasi, IlanListesiSayfasi, IlanVerSayfasi } from './sayfalar/IlanSayfalari';
-import { EpostaDogrulaSayfasi, GirisSayfasi, KayitSayfasi, KvkkSayfasi } from './sayfalar/KimlikSayfalari';
+import {
+  EpostaDogrulaSayfasi, GirisSayfasi, KayitSayfasi, KvkkSayfasi, SifremiUnuttumSayfasi, SifreSifirlaSayfasi
+} from './sayfalar/KimlikSayfalari';
 // Chart.js yalnızca yönetici paneline gerekir: ayrı parça olarak yüklenir.
 const YoneticiSayfasi = lazy(() => import('./sayfalar/YoneticiSayfasi'));
 
@@ -29,6 +31,8 @@ export default function App() {
         <Route path="/kayit" element={<KayitSayfasi />} />
         <Route path="/eposta-dogrula" element={<EpostaDogrulaSayfasi />} />
         <Route path="/kvkk" element={<KvkkSayfasi />} />
+        <Route path="/sifremi-unuttum" element={<SifremiUnuttumSayfasi />} />
+        <Route path="/sifre-sifirla" element={<SifreSifirlaSayfasi />} />
 
         <Route path="/" element={korumali(<IlanListesiSayfasi />)} />
         <Route path="/ilan-ver" element={korumali(<IlanVerSayfasi />)} />

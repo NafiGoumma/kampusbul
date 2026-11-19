@@ -19,6 +19,8 @@ public interface IEsyaServisi
     Task<GizliAyrintiDto> GizliAyrintiAsync(int kullaniciId, int esyaId, CancellationToken ct = default);
     Task<FotografIcerigi> FotografAsync(int kullaniciId, int esyaId, int fotografId, bool yonetici, CancellationToken ct = default);
     Task SikayetEtAsync(int kullaniciId, int esyaId, string neden, CancellationToken ct = default);
+    /// <summary>Bulan kişi: eşyayı kampüs güvenlik birimine bıraktığını işaretler.</summary>
+    Task<EsyaDetayDto> GuvenligeBirakAsync(int kullaniciId, int esyaId, CancellationToken ct = default);
     Task<IReadOnlyList<SozlukOgesiDto>> KategorilerAsync(CancellationToken ct = default);
     Task<IReadOnlyList<SozlukOgesiDto>> KonumlarAsync(CancellationToken ct = default);
 }
@@ -167,12 +169,13 @@ public sealed class EsyaServisi : IEsyaServisi
         {
             var benimEslesmelerim = await _uow.Eslesmeler.SorguIzlemesiz()
                 .Where(x => x.BulunanEsyaId == e.Id && x.KaybedenKullaniciId == kullaniciId)
-                .Select(x => new { x.Id, x.Durum })
+                .Select(x => new { x.Id, x.Durum, x.EngelleyenKullaniciId })
                 .ToListAsync(ct);
             aktifTalebim = benimEslesmelerim.Where(x => IlanDurumGuncelleyici.AcikMi(x.Durum)).Select(x => (int?)x.Id).FirstOrDefault();
             var aktifTalepVar = benimEslesmelerim.Any(x => x.Durum is EslesmeDurumu.TalepEdildi or EslesmeDurumu.Onaylandi);
             var redSayisi = benimEslesmelerim.Count(x => x.Durum == EslesmeDurumu.Reddedildi);
-            talepEdebilir = EslestirmeKurali.EtkinMi(e) && !aktifTalepVar && redSayisi < _ayar.MaksReddedilenTalep;
+            var engellendi = benimEslesmelerim.Any(x => x.EngelleyenKullaniciId == e.KullaniciId);
+            talepEdebilir = EslestirmeKurali.EtkinMi(e) && !aktifTalepVar && !engellendi && redSayisi < _ayar.MaksReddedilenTalep;
         }
 
         return new EsyaDetayDto(
@@ -183,7 +186,47 @@ public sealed class EsyaServisi : IEsyaServisi
             e.OlusturmaTarihi, e.OlusturmaTarihi.AddDays(_ayar.GecerlilikGun),
             e.Fotograflar.OrderBy(f => f.Sira).Select(f => f.Id).ToList(),
             benim, talepEdebilir, aktifTalebim,
-            e.YayindanKaldirildi, (benim || yonetici) ? e.KaldirmaNedeni : null);
+            e.YayindanKaldirildi, (benim || yonetici) ? e.KaldirmaNedeni : null,
+            e.GuvenligeBirakildi, e.GuvenligeBirakmaTarihi,
+            benim && GuvenligeBirakilabilirMi(e));
+    }
+
+    private static bool GuvenligeBirakilabilirMi(Esya e) =>
+        e.Tur == EsyaTuru.Bulunan && !e.GuvenligeBirakildi && !e.YayindanKaldirildi
+        && e.Durum is EsyaDurumu.Acik or EsyaDurumu.EslesmeBulundu or EsyaDurumu.SahiplikDogrulandi;
+
+    public async Task<EsyaDetayDto> GuvenligeBirakAsync(int kullaniciId, int esyaId, CancellationToken ct = default)
+    {
+        var e = await _uow.Esyalar.Sorgu().FirstOrDefaultAsync(x => x.Id == esyaId, ct)
+                ?? throw new BulunamadiHatasi("İlan bulunamadı.");
+        if (e.KullaniciId != kullaniciId) throw new YetkiHatasi("Bu işlemi yalnızca eşyayı bulan kişi yapabilir.");
+        if (e.GuvenligeBirakildi) throw new IsKuraliHatasi("Eşya zaten kampüs güvenliğine bırakılmış olarak işaretli.", cakisma: true);
+        if (!GuvenligeBirakilabilirMi(e)) throw new IsKuraliHatasi("Bu ilan için bu işlem yapılamaz.", cakisma: true);
+
+        var simdi = _saat.GetUtcNow().UtcDateTime;
+        e.GuvenligeBirakildi = true;
+        e.GuvenligeBirakmaTarihi = simdi;
+        e.GuncellemeTarihi = simdi;
+
+        // Eşleşmenin karşı tarafına (talep etmiş ya da onaylanmış kişilere) haber ver; teslim kodu artık kullanılmaz.
+        var acik = await _uow.Eslesmeler.Sorgu().Include(x => x.TeslimKaydi)
+            .Where(x => x.BulunanEsyaId == e.Id
+                        && (x.Durum == EslesmeDurumu.TalepEdildi || x.Durum == EslesmeDurumu.Onaylandi))
+            .ToListAsync(ct);
+        foreach (var x in acik)
+        {
+            if (x.TeslimKaydi is not null) { x.TeslimKaydi.KodOzeti = null; x.TeslimKaydi.KodGecerlilikBitis = null; }
+            await _bildirim.EkleAsync(x.KaybedenKullaniciId, BildirimTuru.GuvenligeBirakildi,
+                "Eşya kampüs güvenliğine bırakıldı",
+                $"\"{e.Baslik}\" eşyayı bulan kişi tarafından kampüs güvenlik birimine bırakıldı. " +
+                (x.Durum == EslesmeDurumu.Onaylandi
+                    ? "Öğrenci kartınızla güvenlik biriminden alabilir, ardından KampüsBul'da \"Teslim aldım\" diyebilirsiniz."
+                    : "Talebiniz onaylanırsa eşyayı öğrenci kartınızla güvenlik biriminden alabileceksiniz."),
+                esya: e, eslesme: x, ct: ct);
+        }
+
+        await _uow.KaydetAsync(ct);
+        return await DetayAsync(kullaniciId, esyaId, yonetici: false, ct);
     }
 
     public async Task<GizliAyrintiDto> GizliAyrintiAsync(int kullaniciId, int esyaId, CancellationToken ct = default)

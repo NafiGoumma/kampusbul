@@ -75,7 +75,9 @@ public sealed class IlanSuresiServisi : IIlanSuresiServisi
                     await _bildirim.EkleAsync(ilan.KullaniciId, BildirimTuru.SuresiDoldu,
                         "Bulduğunuz eşyanın ilan süresi doldu",
                         $"\"{ilan.Baslik}\" için {_ayar.GecerlilikGun} gün içinde sahibi çıkmadı ve ilan kapatıldı. " +
-                        "Eşyayı kampüs güvenlik birimine ya da en yakın kolluk birimine teslim edebilirsiniz.",
+                        (ilan.GuvenligeBirakildi
+                            ? "Eşya kampüs güvenlik biriminde kalmaya devam eder; ilgilenmeniz gerekmez."
+                            : "Eşyayı kampüs güvenlik birimine ya da en yakın kolluk birimine teslim edebilirsiniz."),
                         esya: ilan, ct: ct);
                 }
                 else

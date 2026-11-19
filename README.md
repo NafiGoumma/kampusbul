@@ -19,6 +19,8 @@ Kayıp / Bulundu Kaydı → Eşleşme Bulundu → Sahiplik Doğrulandı → Tesl
 | Eşleştirme | **Aynı kategori + aynı konum + olay tarihleri arasında en fazla ±3 gün.** Kaybedene site içi bildirim ve e-posta gider. |
 | Doğrulama | Kaybeden "Bu benim" diyerek eşyayı tarif eder. Bulan kişi tarifi kendi girdiği gizli ayrıntıyla karşılaştırıp onaylar ya da reddeder. Bir eşya için en fazla 2 talep reddedilebilir (tahmin denemesine karşı). |
 | Teslim | Taraflar telefon numarası paylaşmadan site içi mesajlaşır. Kaybeden **tek kullanımlık teslim kodunu** oluşturur ve buluşmada söyler. Bulan kişi kartta adı kontrol edip kodu girer, teslim kayda geçer. |
+| Kampüs güvenliği | Değerli eşyalarda bulan kişi eşyayı kampüs güvenlik birimine bırakıp ilanında işaretleyebilir. Sahiplik doğrulanınca sahibi eşyayı öğrenci kartıyla güvenlikten alır ve "Teslim aldım" diyerek teslimi kayda geçirir; bu yolda teslim kodu kullanılmaz. |
+| Sorun bildirme | Eşleşmenin iki tarafı da karşı tarafı yöneticiye **bildirebilir** ya da eşleşmeyi **engelleyebilir**. Engelleme eşleşmeyi kapatır ve mesajlaşmayı durdurur; bulan kişi engellediyse aynı öğrenci o eşyaya yeniden talep açamaz. |
 | Süre dolumu | `BackgroundService` saatte bir çalışır, 60 günü dolan ilanları kapatır ve bulan kişiye eşyayı kampüs güvenliğine ya da kolluğa teslim edebileceğini hatırlatır. |
 
 ---
@@ -44,7 +46,9 @@ SQL Server / Azure SQL (EF Core Code-First)
 
 ASP.NET Core Identity ayrıca kendi altyapı tablolarını oluşturur: `Roller`, `KullaniciRolleri`, `KullaniciTalepleri`, `KullaniciGirisleri`, `KullaniciTokenlari`, `RolTalepleri`.
 
-"Uygunsuz ilan bildir" şikâyetleri ayrı bir tabloya yazılmaz. Her şikâyet yöneticilere `Bildirimler` kaydı olarak düşer (`Tur = UygunsuzIlanBildirimi`, gönderen ve ilan referansıyla). İlanın kendisinde de şikâyet sayısı ve "inceleme bekliyor" alanları tutulur.
+Kampüs güvenliği seçeneği ve engelleme için yeni tablo açılmadı; ilgili tablolara kolon eklendi: `Esyalar.GuvenligeBirakildi`, `TeslimKayitlari.GuvenlikBirimindenAlindi`, `Eslesmeler.EngelleyenKullaniciId`.
+
+"Uygunsuz ilan bildir" şikâyetleri ve kullanıcı bildirimleri ayrı bir tabloya yazılmaz. Her şikâyet yöneticilere `Bildirimler` kaydı olarak düşer (`Tur = UygunsuzIlanBildirimi`, gönderen ve ilan referansıyla). İlanın kendisinde de şikâyet sayısı ve "inceleme bekliyor" alanları tutulur.
 
 Durum geçişlerinin tek kaynağı [DurumMakinesi.cs](backend/src/KampusBul.Business/Kurallar/DurumMakinesi.cs), eşleştirme kuralının tek kaynağı ise [EslestirmeKurali.cs](backend/src/KampusBul.Business/Kurallar/EslestirmeKurali.cs) dosyasıdır. Aynı kural [EsyaRepository](backend/src/KampusBul.DataAccess/Depolar/Depolar.cs) içinde parametreli SQL sorgusu olarak da uygulanır.
 
@@ -97,8 +101,8 @@ npm run dev        # http://localhost:5173  (/api istekleri https://localhost:72
 ### 3. Testler
 
 ```powershell
-cd backend;  dotnet test     # 110 test: kurallar, durum geçişleri, teslim akışı, 60 gün, EXIF, kilitleme, API
-cd frontend; npm test        # 18 test: biçim yardımcıları, erişim yönlendirmesi, kayıt formu
+cd backend;  dotnet test     # 118 test: kurallar, durum geçişleri, teslim akışı, kampüs güvenliği, bildir/engelle, 60 gün, EXIF, kilitleme, şifre sıfırlama, API
+cd frontend; npm test        # 21 test: biçim yardımcıları, erişim yönlendirmesi, kayıt ve şifre sıfırlama formları
 ```
 
 Arka uç testleri bellek içi SQLite, sahte saat (`FakeTimeProvider`) ve sahte e-posta göndericiyle çalışır. Kullanılan tüm veriler uydurmadır.
@@ -149,6 +153,7 @@ Gizli değerler **koda ve appsettings dosyalarına yazılmaz**. Ortam değişken
 | `Cors__IzinliKaynaklar__0` | Ön yüz farklı kökendeyse izinli adres |
 | `Veritabani__OtomatikMigration` | Açılışta migration uygula |
 | `TersVekil__Guven` | Yalnızca ters vekil arkasında `true` |
+| `HizSiniri__KimlikDakikaBasina` | Kayıt/giriş/şifre sıfırlama uç noktalarına IP başına dakikalık istek sınırı (varsayılan 30; kampüs ağında öğrenciler aynı IP'yi paylaştığı için düşük tutulmamalı) |
 | `Swagger__Etkin` | Üretimde Swagger arayüzünü aç (varsayılan kapalı) |
 
 ---
@@ -159,7 +164,9 @@ Gizli değerler **koda ve appsettings dosyalarına yazılmaz**. Ortam değişken
 |---|---|
 | Yalnızca öğrenciler | Kayıt `@ogr.selcuk.edu.tr` ile (alt alan adları reddedilir); e-posta doğrulaması zorunlu |
 | Şifre | ASP.NET Core Identity (PBKDF2 özet); en az 8 karakter, büyük/küçük harf + rakam |
-| Giriş denemesi sınırı | 5 hatalı denemede hesap 15 dk kilitlenir; kimlik uç noktalarına IP başına 10 istek/dk |
+| Giriş denemesi sınırı | 5 hatalı denemede hesap 15 dk kilitlenir; kimlik uç noktalarına IP başına 30 istek/dk (ayarlanabilir) |
+| Şifre sıfırlama | E-postaya tek kullanımlık, 24 saat geçerli bağlantı; yanıt hesabın var olup olmadığını belli etmez; sıfırlama hesap kilidini açar |
+| Buluşma güvenliği | Karşı tarafı yöneticiye bildirme, eşleşmeyi engelleme; değerli eşyada kampüs güvenliğine bırakma seçeneği |
 | Yetki | JWT + rol (`Ogrenci`, `Yonetici`); varsayılan politika: her uç nokta oturum ister |
 | SQL enjeksiyonu | Tüm sorgular EF Core LINQ (parametreli); ham SQL yok |
 | Girdi doğrulama | DataAnnotations (Türkçe iletiler) + iş katmanı kuralları; hatalar RFC 7807 ProblemDetails |

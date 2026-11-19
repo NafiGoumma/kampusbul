@@ -41,6 +41,13 @@ public class Esya
     public bool YayindanKaldirildi { get; set; }
     public string? KaldirmaNedeni { get; set; }
 
+    /// <summary>
+    /// Yalnızca bulunan eşyada: bulan kişi eşyayı kampüs güvenlik birimine bıraktı
+    /// (rehber: değerli eşyada kampüs güvenliği seçeneği). Teslimi sahibi "Teslim aldım" diyerek kayda geçirir.
+    /// </summary>
+    public bool GuvenligeBirakildi { get; set; }
+    public DateTime? GuvenligeBirakmaTarihi { get; set; }
+
     public ICollection<EsyaFotografi> Fotograflar { get; set; } = new List<EsyaFotografi>();
 }
 

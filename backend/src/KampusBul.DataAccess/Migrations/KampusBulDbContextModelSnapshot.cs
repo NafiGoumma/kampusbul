@@ -101,6 +101,9 @@ namespace KampusBul.DataAccess.Migrations
                     b.Property<byte>("Durum")
                         .HasColumnType("tinyint");
 
+                    b.Property<int?>("EngelleyenKullaniciId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("KapanisTarihi")
                         .HasColumnType("datetime2");
 
@@ -131,6 +134,8 @@ namespace KampusBul.DataAccess.Migrations
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("EngelleyenKullaniciId");
 
                     b.HasIndex("KaybedenKullaniciId");
 
@@ -167,6 +172,12 @@ namespace KampusBul.DataAccess.Migrations
                         .HasColumnType("nvarchar(500)");
 
                     b.Property<DateTime?>("GuncellemeTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("GuvenligeBirakildi")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("GuvenligeBirakmaTarihi")
                         .HasColumnType("datetime2");
 
                     b.Property<bool>("IncelemeBekliyor")
@@ -662,6 +673,9 @@ namespace KampusBul.DataAccess.Migrations
                     b.Property<int>("EslesmeId")
                         .HasColumnType("int");
 
+                    b.Property<bool>("GuvenlikBirimindenAlindi")
+                        .HasColumnType("bit");
+
                     b.Property<int>("HataliDenemeSayisi")
                         .HasColumnType("int");
 
@@ -887,6 +901,11 @@ namespace KampusBul.DataAccess.Migrations
                         .HasForeignKey("BulunanEsyaId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("KampusBul.Entity.Kullanici", null)
+                        .WithMany()
+                        .HasForeignKey("EngelleyenKullaniciId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("KampusBul.Entity.Kullanici", "KaybedenKullanici")
                         .WithMany()

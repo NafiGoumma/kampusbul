@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { OturumSaglayici } from '../baglam/OturumBaglami';
 import { KorumaliRota } from '../bilesenler/Ortak';
 import Yerlesim from '../bilesenler/Yerlesim';
-import { KayitSayfasi } from '../sayfalar/KimlikSayfalari';
+import { GirisSayfasi, KayitSayfasi, SifreSifirlaSayfasi } from '../sayfalar/KimlikSayfalari';
 
 function cizim(yol, ogeler) {
   return render(
@@ -44,6 +44,30 @@ describe('kayıt formu', () => {
     expect(screen.getByText(/Yalnızca @ogr.selcuk.edu.tr uzantılı/)).toBeInTheDocument();
     expect(screen.getByText(/aydınlatma metnini onaylamalısınız/)).toBeInTheDocument();
     expect(screen.getByLabelText('Öğrenci e-postası')).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('giriş sayfasında "Şifremi unuttum" bağlantısı vardır', () => {
+    cizim('/giris', [<Route key="g" path="/giris" element={<GirisSayfasi />} />]);
+    expect(screen.getByRole('link', { name: 'Şifremi unuttum' })).toHaveAttribute('href', '/sifremi-unuttum');
+  });
+
+  it('şifre sıfırlama zayıf ve eşleşmeyen şifreyi gönderimden önce reddeder', () => {
+    cizim('/sifre-sifirla?kullanici=5&kod=abc', [<Route key="s" path="/sifre-sifirla" element={<SifreSifirlaSayfasi />} />]);
+    fireEvent.change(screen.getByLabelText('Yeni şifre'), { target: { value: 'zayif' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Şifreyi değiştir' }));
+    expect(screen.getByText(/en az 8 karakter, bir büyük harf, bir rakam/)).toBeInTheDocument();
+    expect(screen.getByLabelText('Yeni şifre')).toHaveAttribute('aria-invalid', 'true');
+
+    fireEvent.change(screen.getByLabelText('Yeni şifre'), { target: { value: 'GucluSifre1' } });
+    fireEvent.change(screen.getByLabelText('Yeni şifre (tekrar)'), { target: { value: 'Farkli1234' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Şifreyi değiştir' }));
+    expect(screen.getByText('Şifreler aynı değil.')).toBeInTheDocument();
+  });
+
+  it('eksik sıfırlama bağlantısında form gösterilmez', () => {
+    cizim('/sifre-sifirla', [<Route key="s" path="/sifre-sifirla" element={<SifreSifirlaSayfasi />} />]);
+    expect(screen.getByText(/bağlantısı eksik ya da hatalı/)).toBeInTheDocument();
+    expect(screen.queryByLabelText('Yeni şifre')).not.toBeInTheDocument();
   });
 
   it('telefon numarası alanı yoktur', () => {

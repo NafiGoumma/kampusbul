@@ -78,8 +78,11 @@ builder.Services.AddRateLimiter(o =>
             detail = "Kısa sürede çok fazla istek gönderdiniz. Lütfen biraz bekleyip tekrar deneyin."
         }, ct);
     };
+    // Kampüs ağında çok sayıda öğrenci aynı genel IP'yi (NAT) paylaşır; hesap bazında kaba kuvvet koruması
+    // Identity kilidiyle (5 hatada 15 dk) sağlanır. IP sınırı bu yüzden ayarlanabilir ve varsayılanı 30/dk.
+    var kimlikSiniri = Math.Max(1, config.GetValue("HizSiniri:KimlikDakikaBasina", 30));
     o.AddPolicy(HizSiniri.Kimlik, ctx => RateLimitPartition.GetFixedWindowLimiter(
-        HizSiniri.IpAnahtari(ctx), _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+        HizSiniri.IpAnahtari(ctx), _ => new FixedWindowRateLimiterOptions { PermitLimit = kimlikSiniri, Window = TimeSpan.FromMinutes(1) }));
     o.AddPolicy(HizSiniri.Hassas, ctx => RateLimitPartition.GetFixedWindowLimiter(
         HizSiniri.KullaniciAnahtari(ctx), _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1) }));
     o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx => RateLimitPartition.GetFixedWindowLimiter(
