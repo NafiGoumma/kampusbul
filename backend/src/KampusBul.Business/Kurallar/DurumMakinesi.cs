@@ -6,18 +6,21 @@ namespace KampusBul.Business.Kurallar;
 /// <summary>
 /// İlan ve eşleşme durum geçişlerinin tek kaynağı. İzin verilmeyen her geçiş <see cref="IsKuraliHatasi"/> fırlatır.
 ///
-/// İlan: Açık → Eşleşme Bulundu → Sahiplik Doğrulandı → Teslim Edildi; Açık / Eşleşme Bulundu → Süresi Doldu.
+/// İlan: Açık → Eşleşme Bulundu → Sahiplik Doğrulandı → Teslim Edildi; Açık / Eşleşme Bulundu → Süresi Doldu;
+/// Açık / Eşleşme Bulundu → Kapatıldı (ilan sahibi kapattı).
 /// Geri dönüşler yalnızca talep reddedildiğinde ya da onay iptal edildiğinde olur.
 /// </summary>
 public static class DurumMakinesi
 {
     private static readonly Dictionary<EsyaDurumu, EsyaDurumu[]> EsyaGecisleri = new()
     {
-        [EsyaDurumu.Acik] = [EsyaDurumu.EslesmeBulundu, EsyaDurumu.SuresiDoldu],
-        [EsyaDurumu.EslesmeBulundu] = [EsyaDurumu.Acik, EsyaDurumu.SahiplikDogrulandi, EsyaDurumu.SuresiDoldu],
+        [EsyaDurumu.Acik] = [EsyaDurumu.EslesmeBulundu, EsyaDurumu.SuresiDoldu, EsyaDurumu.Kapatildi],
+        [EsyaDurumu.EslesmeBulundu] = [EsyaDurumu.Acik, EsyaDurumu.SahiplikDogrulandi, EsyaDurumu.SuresiDoldu, EsyaDurumu.Kapatildi],
+        // Sahiplik doğrulanmış ilan doğrudan kapatılamaz: önce onay geri alınmalı (teslim süreci atlanmasın).
         [EsyaDurumu.SahiplikDogrulandi] = [EsyaDurumu.TeslimEdildi, EsyaDurumu.EslesmeBulundu, EsyaDurumu.Acik],
         [EsyaDurumu.TeslimEdildi] = [],
-        [EsyaDurumu.SuresiDoldu] = []
+        [EsyaDurumu.SuresiDoldu] = [],
+        [EsyaDurumu.Kapatildi] = []
     };
 
     private static readonly Dictionary<EslesmeDurumu, EslesmeDurumu[]> EslesmeGecisleri = new()

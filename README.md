@@ -11,7 +11,12 @@ Kayıt yalnızca `@ogr.selcuk.edu.tr` e-postasıyla yapılır. Pilot alan Teknol
 ```
 Kayıp / Bulundu Kaydı → Eşleşme Bulundu → Sahiplik Doğrulandı → Teslim Edildi
                         (60 gün sahibi çıkmazsa → Süresi Doldu)
+                        (ilan sahibi kapatırsa → Kapatıldı)
 ```
+
+> **Rehbere ek (ekip kararı):** Öğrenci, Kayıp/Bulundu ya da Eşleşme Bulundu durumundaki ilanını bir neden seçerek
+> kapatabilir (ör. "Eşyamı kendim buldum"). Bu 6. durum, rehberdeki ve sunumdaki akış şemasına da eklenmelidir.
+> Sahiplik doğrulanmış bir ilan doğrudan kapatılamaz: teslim süreci atlanmasın diye önce onay geri alınmalıdır.
 
 | Adım | Sistemde nasıl çalışır |
 |---|---|
@@ -101,7 +106,7 @@ npm run dev        # http://localhost:5173  (/api istekleri https://localhost:72
 ### 3. Testler
 
 ```powershell
-cd backend;  dotnet test     # 118 test: kurallar, durum geçişleri, teslim akışı, kampüs güvenliği, bildir/engelle, 60 gün, EXIF, kilitleme, şifre sıfırlama, API
+cd backend;  dotnet test     # 127 test: kurallar, durum geçişleri, teslim akışı, kampüs güvenliği, bildir/engelle, ilan kapatma, 60 gün, EXIF, kilitleme, şifre sıfırlama, API
 cd frontend; npm test        # 21 test: biçim yardımcıları, erişim yönlendirmesi, kayıt ve şifre sıfırlama formları
 ```
 
@@ -125,6 +130,22 @@ docker compose up -d --build
 
 - **İlk yönetici:** `YONETICI_EPOSTA` ve `YONETICI_SIFRE` doluysa açılışta oluşturulur.
 - **Ağ:** API'nin portu dışarı açılmaz; yalnızca nginx üzerinden erişilir.
+
+## Azure'da yayın (önerilen: tek uygulama)
+
+Azure for Students ile en basit ve ucuz yol, tek bir App Service ile Azure SQL'dir:
+
+- API, derlenmiş ön yüzü kendi `wwwroot` klasöründen sunar.
+- Adres tek, HTTPS otomatik, CORS gerekmez.
+- Ön yüz yolları (`/ilanlar/5` gibi) `index.html`'e yönlenir; bilinmeyen `/api` yolları 404 döner.
+
+```powershell
+pwsh ./scripts/azure-paket.ps1      # ön yüz + testler + API (linux-x64) → ./yayin/kampusbul.zip
+```
+
+Adım adım kurulum (kaynak oluşturma, ayarlar, yükleme, kontrol listesi, proje sonu silme): **[docs/AZURE_YAYIN.md](docs/AZURE_YAYIN.md)**.
+
+Depo GitHub'a yüklenince `.github/workflows/ci.yml` her push'ta testleri çalıştırır. İstenirse Azure'a elle tetiklenen yayın da yapar.
 
 ### HTTPS (yayın)
 

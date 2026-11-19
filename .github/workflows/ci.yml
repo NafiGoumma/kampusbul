@@ -1,0 +1,73 @@
+# KampüsBul – sürekli entegrasyon: her push ve PR'da arka uç + ön yüz testleri ve derleme.
+# İsteğe bağlı Azure yayını: Actions sekmesinden "Run workflow" (workflow_dispatch) ile, yalnızca
+# AZURE_WEBAPP_NAME değişkeni ve AZURE_WEBAPP_PUBLISH_PROFILE gizli değeri tanımlıysa çalışır.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      yayinla:
+        description: "Azure App Service'e yayınla"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  test-ve-derleme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: backend/global.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Arka uç testleri
+        run: dotnet test backend/KampusBul.slnx -c Release
+
+      - name: Ön yüz testleri ve derleme
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          npm run build
+
+      - name: Yayın paketi
+        run: |
+          dotnet publish backend/src/KampusBul.API/KampusBul.API.csproj -c Release -r linux-x64 --self-contained false -o yayin/uygulama /p:UseAppHost=false
+          mkdir -p yayin/uygulama/wwwroot
+          cp -r frontend/dist/* yayin/uygulama/wwwroot/
+          rm -f yayin/uygulama/appsettings.Development.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kampusbul-uygulama
+          path: yayin/uygulama
+          retention-days: 7
+
+  azure-yayin:
+    needs: test-ve-derleme
+    if: github.event_name == 'workflow_dispatch' && inputs.yayinla && vars.AZURE_WEBAPP_NAME != ''
+    runs-on: ubuntu-latest
+    environment: uretim
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: kampusbul-uygulama
+          path: uygulama
+
+      - uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: uygulama

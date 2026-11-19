@@ -35,6 +35,9 @@ public class Esya
     public DateTime? GuncellemeTarihi { get; set; }
     public DateTime? KapanisTarihi { get; set; }
 
+    /// <summary>İlan sahibi kapattıysa seçtiği neden (Durum = Kapatildi).</summary>
+    public string? KapatmaNedeni { get; set; }
+
     // Uygunsuz ilan denetimi (şikâyetlerin kendisi Bildirimler tablosunda tutulur).
     public int SikayetSayisi { get; set; }
     public bool IncelemeBekliyor { get; set; }

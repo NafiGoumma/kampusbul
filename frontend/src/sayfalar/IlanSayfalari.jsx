@@ -427,6 +427,57 @@ function GuvenligeBirakKarti({ ilan, onGuncel }) {
   );
 }
 
+const KAPATMA_NEDENLERI = {
+  Kayip: ['Eşyamı kendim buldum', 'Eşyama başka yoldan ulaştım', 'Artık gerekmiyor'],
+  Bulunan: ['Eşyayı sahibine site dışında ulaştırdım', 'Eşyayı başka bir yere teslim ettim', 'Yanlışlıkla ilan verdim']
+};
+
+/** İlan sahibi: ilanı kapatır (Kayıp/Bulundu ya da Eşleşme Bulundu → Kapatıldı). */
+function IlaniKapatFormu({ ilan, onGuncel }) {
+  const [acik, setAcik] = useState(false);
+  const [neden, setNeden] = useState('');
+  const [hata, setHata] = useState('');
+  const [mesgul, setMesgul] = useState(false);
+  const secenekler = KAPATMA_NEDENLERI[ilan.tur] ?? [];
+
+  async function gonder(e) {
+    e.preventDefault();
+    setHata(''); setMesgul(true);
+    try { onGuncel(await esyaApi.kapat(ilan.id, neden)); setAcik(false); }
+    catch (h) { setHata(hataMetni(h)); }
+    finally { setMesgul(false); }
+  }
+
+  if (!acik) {
+    return (
+      <div className="mt-4">
+        <button type="button" className="btn btn-outline-secondary" onClick={() => setAcik(true)}>İlanı kapat</button>
+      </div>
+    );
+  }
+  return (
+    <form onSubmit={gonder} className="card card-body mt-4" aria-labelledby="kapat-baslik">
+      <h2 id="kapat-baslik" className="h6">İlanı kapat</h2>
+      <p className="small">Kapatılan ilan listeden kalkar, yeni ilanlarla eşleşmez ve açık talepler kapatılır. Bu işlem geri alınamaz.</p>
+      <Uyari>{hata}</Uyari>
+      <fieldset className="mb-2">
+        <legend className="form-label fs-6">Neden kapatıyorsunuz?</legend>
+        {secenekler.map((s, i) => (
+          <div className="form-check" key={s}>
+            <input className="form-check-input" type="radio" name="kapatma-nedeni" id={`kn-${i}`} value={s}
+              checked={neden === s} onChange={(e) => setNeden(e.target.value)} />
+            <label className="form-check-label" htmlFor={`kn-${i}`}>{s}</label>
+          </div>
+        ))}
+      </fieldset>
+      <div className="d-flex gap-2">
+        <button type="submit" className="btn btn-danger" disabled={mesgul || !neden}>İlanı kapat</button>
+        <button type="button" className="btn btn-secondary" onClick={() => setAcik(false)}>Vazgeç</button>
+      </div>
+    </form>
+  );
+}
+
 function SikayetFormu({ esyaId }) {
   const [acik, setAcik] = useState(false);
   const [neden, setNeden] = useState('');
@@ -538,6 +589,9 @@ export function IlanDetaySayfasi() {
             </Uyari>
           )}
           {ilan.guvenligeBirakabilir && <GuvenligeBirakKarti ilan={ilan} onGuncel={setIlan} />}
+          {ilan.durum === 'Kapatildi' && (
+            <Uyari tur="secondary">Bu ilan sahibi tarafından kapatıldı.{ilan.kapatmaNedeni && ` Neden: ${ilan.kapatmaNedeni}`}</Uyari>
+          )}
 
           {ilan.benimIlanim && (
             <section aria-labelledby="eslesme-baslik" className="mb-3">
@@ -566,6 +620,7 @@ export function IlanDetaySayfasi() {
             <SahiplikTalebiFormu ilan={ilan} onTamam={(e) => git(`/eslesmeler/${e.id}`)} />
           )}
           {!ilan.benimIlanim && !ilan.yayindanKaldirildi && <SikayetFormu esyaId={ilan.id} />}
+          {ilan.kapatabilir && <IlaniKapatFormu ilan={ilan} onGuncel={(i) => { setIlan(i); setEslesmeler(null); }} />}
         </div>
       </div>
     </>

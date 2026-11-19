@@ -23,6 +23,7 @@ describe('durum etiketleri', () => {
     expect(ilanDurumEtiketi('Bulunan', 'SahiplikDogrulandi')).toBe('Sahiplik Doğrulandı');
     expect(ilanDurumEtiketi('Bulunan', 'TeslimEdildi')).toBe('Teslim Edildi');
     expect(ilanDurumEtiketi('Kayip', 'SuresiDoldu')).toBe('Süresi Doldu');
+    expect(ilanDurumEtiketi('Kayip', 'Kapatildi')).toBe('Kapatıldı');
   });
 });
 

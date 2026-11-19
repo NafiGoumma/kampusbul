@@ -46,7 +46,16 @@ public record EsyaDetayDto(
     string? KaldirmaNedeni,
     bool GuvenligeBirakildi,
     DateTime? GuvenligeBirakmaTarihi,
-    bool GuvenligeBirakabilir);
+    bool GuvenligeBirakabilir,
+    bool Kapatabilir,
+    string? KapatmaNedeni);
+
+public class IlanKapatDto
+{
+    [Required(ErrorMessage = "Kapatma nedeni seçiniz.")]
+    [StringLength(200, MinimumLength = 3, ErrorMessage = "Neden 3–200 karakter olmalıdır.")]
+    public string Neden { get; set; } = string.Empty;
+}
 
 /// <summary>Yalnızca bulunan eşyanın sahibine (bulan kişiye) döner.</summary>
 public record GizliAyrintiDto(int EsyaId, string? GizliAyrinti);

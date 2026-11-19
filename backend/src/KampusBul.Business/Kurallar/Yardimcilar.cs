@@ -71,6 +71,7 @@ public static class Etiketler
         EsyaDurumu.SahiplikDogrulandi => "Sahiplik Doğrulandı",
         EsyaDurumu.TeslimEdildi => "Teslim Edildi",
         EsyaDurumu.SuresiDoldu => "Süresi Doldu",
+        EsyaDurumu.Kapatildi => "Kapatıldı",
         _ => d.ToString()
     };
 

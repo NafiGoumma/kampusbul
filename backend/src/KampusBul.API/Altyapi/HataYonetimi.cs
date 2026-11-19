@@ -45,9 +45,17 @@ public sealed class HataYoneticisi : IExceptionHandler
     }
 }
 
-/// <summary>Temel güvenlik başlıkları (API yanıtları için).</summary>
+/// <summary>
+/// Temel güvenlik başlıkları. API yanıtlarına en katı CSP; API ön yüzü de sunuyorsa (tek uygulama yayını)
+/// ön yüz sayfalarına nginx yapılandırmasıyla aynı CSP uygulanır.
+/// </summary>
 public sealed class GuvenlikBasliklariMiddleware
 {
+    public const string ApiCsp = "default-src 'none'; img-src 'self'; frame-ancestors 'none'";
+    public const string OnYuzCsp =
+        "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; " +
+        "connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
+
     private readonly RequestDelegate _sonraki;
 
     public GuvenlikBasliklariMiddleware(RequestDelegate sonraki) => _sonraki = sonraki;
@@ -59,8 +67,11 @@ public sealed class GuvenlikBasliklariMiddleware
         h["X-Frame-Options"] = "DENY";
         h["Referrer-Policy"] = "no-referrer";
         h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
-        if (!ctx.Request.Path.StartsWithSegments("/swagger"))
-            h["Content-Security-Policy"] = "default-src 'none'; img-src 'self'; frame-ancestors 'none'";
+        var yol = ctx.Request.Path;
+        if (yol.StartsWithSegments("/api") || yol.StartsWithSegments("/openapi") || yol.StartsWithSegments("/saglik"))
+            h["Content-Security-Policy"] = ApiCsp;
+        else if (!yol.StartsWithSegments("/swagger"))
+            h["Content-Security-Policy"] = OnYuzCsp;
         return _sonraki(ctx);
     }
 }

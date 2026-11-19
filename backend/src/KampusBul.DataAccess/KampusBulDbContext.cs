@@ -76,6 +76,7 @@ public class KampusBulDbContext : IdentityDbContext<Kullanici, IdentityRole<int>
             b.Property(e => e.Aciklama).HasMaxLength(1000).IsRequired();
             b.Property(e => e.GizliAyrinti).HasMaxLength(500);
             b.Property(e => e.KaldirmaNedeni).HasMaxLength(300);
+            b.Property(e => e.KapatmaNedeni).HasMaxLength(200);
             b.Property(e => e.Tur).HasConversion<byte>();
             b.Property(e => e.Durum).HasConversion<byte>();
 

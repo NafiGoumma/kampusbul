@@ -164,6 +164,69 @@ public class EkOzellikTestleri : IAsyncLifetime
         Assert.Single(await _o.CalistirAsync(sp => sp.GetRequiredService<IYoneticiServisi>().KullaniciBildirimleriAsync(false)));
     }
 
+    // ------------------------------------------------------------------ İlanı kapatma
+
+    [Fact]
+    public async Task KayipIlanKapatilinca_EslesmelerIptal_KarsiIlanAcigaDoner_AramadaGorunmez()
+    {
+        var kaybeden = await _o.KullaniciEkleAsync();
+        var bulan = await _o.KullaniciEkleAsync();
+        var kayip = await _o.IlanVerAsync(kaybeden, EsyaTuru.Kayip);
+        var bulunan = await _o.IlanVerAsync(bulan, EsyaTuru.Bulunan);
+        Assert.Equal(1, await _o.DbAsync(db => db.Eslesmeler.CountAsync()));
+        Assert.True((await Esya(s => s.DetayAsync(kaybeden, kayip.Id, false))).Kapatabilir);
+        Assert.False((await Esya(s => s.DetayAsync(bulan, kayip.Id, false))).Kapatabilir);
+
+        var sonuc = await Esya(s => s.KapatAsync(kaybeden, kayip.Id, "Eşyamı kendim buldum"));
+
+        Assert.Equal(EsyaDurumu.Kapatildi, sonuc.Durum);
+        Assert.Equal("Kapatıldı", sonuc.DurumEtiketi);
+        Assert.Equal("Eşyamı kendim buldum", sonuc.KapatmaNedeni);
+        Assert.False(sonuc.Kapatabilir);
+        Assert.Equal(EslesmeDurumu.Iptal, await _o.DbAsync(db => db.Eslesmeler.Select(e => e.Durum).SingleAsync()));
+        Assert.Equal(EsyaDurumu.Acik, await _o.DbAsync(db => db.Esyalar.Where(e => e.Id == bulunan.Id).Select(e => e.Durum).SingleAsync()));
+
+        var arama = await Esya(s => s.AraAsync(bulan, new()));
+        Assert.DoesNotContain(arama.Ogeler, i => i.Id == kayip.Id);
+        // Başkası nedeni göremez.
+        Assert.Null((await Esya(s => s.DetayAsync(bulan, kayip.Id, false))).KapatmaNedeni);
+
+        // Kapanan ilan yeni ilanlarla eşleşmez; süre dolumu da ona dokunmaz.
+        var yeni = await _o.KullaniciEkleAsync();
+        await _o.IlanVerAsync(yeni, EsyaTuru.Bulunan);
+        Assert.Equal(0, await _o.DbAsync(db => db.Eslesmeler.CountAsync(e => e.KayipEsyaId == kayip.Id && e.Durum != EslesmeDurumu.Iptal)));
+        _o.Saat.Advance(TimeSpan.FromDays(61));
+        await _o.CalistirAsync(sp => sp.GetRequiredService<IIlanSuresiServisi>().SuresiDolanlariKapatAsync());
+        Assert.Equal(EsyaDurumu.Kapatildi, await _o.DbAsync(db => db.Esyalar.Where(e => e.Id == kayip.Id).Select(e => e.Durum).SingleAsync()));
+    }
+
+    [Fact]
+    public async Task BulunanIlanKapatilinca_TalepEdeneBildirimGider()
+    {
+        var (bulan, kaybeden, bulunanId, talepId) = await TalepliEsyaAsync();
+        await Esya(s => s.KapatAsync(bulan, bulunanId, "Eşyayı sahibine site dışında ulaştırdım"));
+
+        Assert.Equal(EslesmeDurumu.Iptal, await _o.DbAsync(db => db.Eslesmeler.Where(e => e.Id == talepId).Select(e => e.Durum).SingleAsync()));
+        Assert.Contains(await _o.DbAsync(db => db.Bildirimler.Where(b => b.KullaniciId == kaybeden).Select(b => b.Tur).ToListAsync()),
+            t => t == BildirimTuru.EslesmeIptal);
+    }
+
+    [Fact]
+    public async Task IlanKapatma_Kurallari()
+    {
+        var (bulan, kaybeden, bulunanId, talepId) = await TalepliEsyaAsync();
+        await Assert.ThrowsAsync<YetkiHatasi>(() => Esya(s => s.KapatAsync(kaybeden, bulunanId, "Benim değil ama kapatayım")));
+
+        await Sahiplik(s => s.OnaylaAsync(bulan, talepId));
+        var hata = await Assert.ThrowsAsync<IsKuraliHatasi>(() => Esya(s => s.KapatAsync(bulan, bulunanId, "Vazgeçtim")));
+        Assert.Contains("onayı geri alın", hata.Message);
+        Assert.False((await Esya(s => s.DetayAsync(bulan, bulunanId, false))).Kapatabilir);
+
+        await Sahiplik(s => s.IptalEtAsync(bulan, talepId));
+        await Esya(s => s.KapatAsync(bulan, bulunanId, "Vazgeçtim"));
+        await Assert.ThrowsAsync<IsKuraliHatasi>(() => Esya(s => s.KapatAsync(bulan, bulunanId, "Tekrar")));
+    }
+
     // ------------------------------------------------------------------ Şifre sıfırlama
 
     [Fact]

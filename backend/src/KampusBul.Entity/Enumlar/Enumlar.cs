@@ -11,6 +11,7 @@ public enum EsyaTuru
 /// İlan durum akışı (rehber, Bölüm 3):
 /// Kayıp / Bulundu Kaydı (Acik) → Eşleşme Bulundu → Sahiplik Doğrulandı → Teslim Edildi.
 /// 60 gün içinde sahibi çıkmazsa → Süresi Doldu.
+/// Ek (ekip kararı): ilan sahibi Açık / Eşleşme Bulundu durumundaki ilanını kapatabilir → Kapatıldı.
 /// </summary>
 public enum EsyaDurumu
 {
@@ -19,7 +20,9 @@ public enum EsyaDurumu
     EslesmeBulundu = 2,
     SahiplikDogrulandi = 3,
     TeslimEdildi = 4,
-    SuresiDoldu = 5
+    SuresiDoldu = 5,
+    /// <summary>İlan sahibi kapattı (ör. eşyasını kendisi buldu). Son durumdur.</summary>
+    Kapatildi = 6
 }
 
 /// <summary>Bir kayıp ilan / bulunan eşya eşleşmesinin (veya "Bu benim" talebinin) durumu.</summary>

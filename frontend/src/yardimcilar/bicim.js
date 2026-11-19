@@ -24,6 +24,7 @@ export function ilanDurumEtiketi(tur, durum) {
     case 'SahiplikDogrulandi': return 'Sahiplik Doğrulandı';
     case 'TeslimEdildi': return 'Teslim Edildi';
     case 'SuresiDoldu': return 'Süresi Doldu';
+    case 'Kapatildi': return 'Kapatıldı';
     default: return durum ?? '';
   }
 }

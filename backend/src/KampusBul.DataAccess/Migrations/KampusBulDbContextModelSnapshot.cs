@@ -190,6 +190,10 @@ namespace KampusBul.DataAccess.Migrations
                     b.Property<DateTime?>("KapanisTarihi")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("KapatmaNedeni")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<int>("KategoriId")
                         .HasColumnType("int");
 

@@ -160,6 +160,22 @@ if (gelistirme || config.GetValue<bool>("Swagger:Etkin"))
     });
 }
 
+// Tek uygulama yayını (ör. Azure App Service): derlenmiş ön yüz wwwroot/ altına konduysa onu da sun.
+var onYuzIndex = app.Environment.WebRootPath is { } kok ? Path.Combine(kok, "index.html") : null;
+var onYuzVar = onYuzIndex is not null && File.Exists(onYuzIndex);
+if (onYuzVar)
+{
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        OnPrepareResponse = c =>
+        {
+            // Vite çıktısındaki dosya adları içerik özetli: uzun süre önbelleklenebilir.
+            if (c.Context.Request.Path.StartsWithSegments("/assets"))
+                c.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+        }
+    });
+}
+
 app.UseCors();
 app.UseAuthentication();
 app.UseRateLimiter();
@@ -167,6 +183,22 @@ app.UseAuthorization();
 
 app.MapControllers();
 app.MapGet("/saglik", () => Results.Ok(new { durum = "ayakta" })).AllowAnonymous().DisableRateLimiting();
+
+if (onYuzVar)
+{
+    // React Router yolları (/ilanlar/5 vb.) index.html'e düşer; bilinmeyen /api yolları 404 kalır.
+    app.MapFallback(async ctx =>
+    {
+        if (ctx.Request.Path.StartsWithSegments("/api"))
+        {
+            ctx.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+        ctx.Response.ContentType = "text/html; charset=utf-8";
+        ctx.Response.Headers.CacheControl = "no-cache";
+        await ctx.Response.SendFileAsync(onYuzIndex!);
+    }).AllowAnonymous().DisableRateLimiting();
+}
 
 await BaslangicVerisi.UygulaAsync(app);
 await app.RunAsync();

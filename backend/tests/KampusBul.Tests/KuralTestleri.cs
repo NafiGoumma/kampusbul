@@ -85,6 +85,8 @@ public class DurumMakinesiTestleri
     [InlineData(EsyaDurumu.EslesmeBulundu, EsyaDurumu.SuresiDoldu)]
     [InlineData(EsyaDurumu.EslesmeBulundu, EsyaDurumu.Acik)]          // tüm talepler reddedildi
     [InlineData(EsyaDurumu.SahiplikDogrulandi, EsyaDurumu.EslesmeBulundu)] // onay geri alındı
+    [InlineData(EsyaDurumu.Acik, EsyaDurumu.Kapatildi)]              // ilan sahibi kapattı
+    [InlineData(EsyaDurumu.EslesmeBulundu, EsyaDurumu.Kapatildi)]
     public void GecerliIlanGecisleri(EsyaDurumu once, EsyaDurumu sonra)
     {
         var e = new Esya { Durum = once };
@@ -101,6 +103,10 @@ public class DurumMakinesiTestleri
     [InlineData(EsyaDurumu.TeslimEdildi, EsyaDurumu.SuresiDoldu)]
     [InlineData(EsyaDurumu.SuresiDoldu, EsyaDurumu.Acik)]
     [InlineData(EsyaDurumu.SuresiDoldu, EsyaDurumu.EslesmeBulundu)]
+    [InlineData(EsyaDurumu.SahiplikDogrulandi, EsyaDurumu.Kapatildi)] // teslim süreci atlanamaz
+    [InlineData(EsyaDurumu.TeslimEdildi, EsyaDurumu.Kapatildi)]
+    [InlineData(EsyaDurumu.Kapatildi, EsyaDurumu.Acik)]
+    [InlineData(EsyaDurumu.Kapatildi, EsyaDurumu.EslesmeBulundu)]
     public void GecersizIlanGecisleri_HataFirlatir(EsyaDurumu once, EsyaDurumu sonra)
     {
         var e = new Esya { Durum = once };

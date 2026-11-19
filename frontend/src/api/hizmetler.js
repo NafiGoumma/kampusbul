@@ -26,6 +26,7 @@ export const esyaApi = {
   olustur: (formData) => veri(api.post('/api/esyalar', formData)),
   sikayet: (id, neden) => veri(api.post(`/api/esyalar/${id}/sikayet`, { neden })),
   guvenligeBirak: (id) => veri(api.post(`/api/esyalar/${id}/guvenlige-birakildi`)),
+  kapat: (id, neden) => veri(api.post(`/api/esyalar/${id}/kapat`, { neden })),
   fotograf: (esyaId, fotografId) =>
     veri(api.get(`/api/esyalar/${esyaId}/fotograflar/${fotografId}`, { responseType: 'blob' }))
 };

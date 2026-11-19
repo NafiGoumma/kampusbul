@@ -21,6 +21,8 @@ public interface IEsyaServisi
     Task SikayetEtAsync(int kullaniciId, int esyaId, string neden, CancellationToken ct = default);
     /// <summary>Bulan kişi: eşyayı kampüs güvenlik birimine bıraktığını işaretler.</summary>
     Task<EsyaDetayDto> GuvenligeBirakAsync(int kullaniciId, int esyaId, CancellationToken ct = default);
+    /// <summary>İlan sahibi: Açık / Eşleşme Bulundu ilanını kapatır (ör. eşyasını kendisi buldu) → Kapatıldı.</summary>
+    Task<EsyaDetayDto> KapatAsync(int kullaniciId, int esyaId, string neden, CancellationToken ct = default);
     Task<IReadOnlyList<SozlukOgesiDto>> KategorilerAsync(CancellationToken ct = default);
     Task<IReadOnlyList<SozlukOgesiDto>> KonumlarAsync(CancellationToken ct = default);
 }
@@ -188,7 +190,55 @@ public sealed class EsyaServisi : IEsyaServisi
             benim, talepEdebilir, aktifTalebim,
             e.YayindanKaldirildi, (benim || yonetici) ? e.KaldirmaNedeni : null,
             e.GuvenligeBirakildi, e.GuvenligeBirakmaTarihi,
-            benim && GuvenligeBirakilabilirMi(e));
+            benim && GuvenligeBirakilabilirMi(e),
+            benim && KapatilabilirMi(e),
+            (benim || yonetici) ? e.KapatmaNedeni : null);
+    }
+
+    private static bool KapatilabilirMi(Esya e) => e.Durum is EsyaDurumu.Acik or EsyaDurumu.EslesmeBulundu;
+
+    public async Task<EsyaDetayDto> KapatAsync(int kullaniciId, int esyaId, string neden, CancellationToken ct = default)
+    {
+        var e = await _uow.Esyalar.Sorgu().FirstOrDefaultAsync(x => x.Id == esyaId, ct)
+                ?? throw new BulunamadiHatasi("İlan bulunamadı.");
+        if (e.KullaniciId != kullaniciId) throw new YetkiHatasi("İlanı yalnızca sahibi kapatabilir.");
+        if (e.Durum == EsyaDurumu.SahiplikDogrulandi)
+            throw new IsKuraliHatasi("Sahiplik doğrulanmış bir ilan kapatılamaz. Önce eşleşmedeki onayı geri alın.", cakisma: true);
+        if (!KapatilabilirMi(e)) throw new IsKuraliHatasi("Bu ilan zaten kapanmış.", cakisma: true);
+
+        var simdi = _saat.GetUtcNow().UtcDateTime;
+        await using var islem = await _uow.IslemBaslatAsync(ct);
+        DurumMakinesi.GecisYap(e, EsyaDurumu.Kapatildi, simdi);
+        e.KapatmaNedeni = TelefonMaskeleyici.Maskele(neden.Trim());
+
+        // Bu ilana bağlı açık eşleşmeleri kapat; talep etmiş karşı tarafa haber ver.
+        var acik = await _uow.Eslesmeler.Sorgu()
+            .Include(x => x.BulunanEsya).Include(x => x.KayipEsya)
+            .Where(x => (x.BulunanEsyaId == e.Id || x.KayipEsyaId == e.Id) && EslesmeRepository.AcikDurumlar.Contains(x.Durum))
+            .ToListAsync(ct);
+        var etkilenen = new List<Esya>();
+        foreach (var x in acik)
+        {
+            var oncekiDurum = x.Durum;
+            DurumMakinesi.GecisYap(x, EslesmeDurumu.Iptal, simdi);
+            if (x.BulunanEsyaId != e.Id && x.BulunanEsya is not null) etkilenen.Add(x.BulunanEsya);
+            if (x.KayipEsyaId != e.Id && x.KayipEsya is not null) etkilenen.Add(x.KayipEsya);
+
+            if (oncekiDurum == EslesmeDurumu.TalepEdildi)
+            {
+                var digerTaraf = x.BulunanEsyaId == e.Id ? x.KaybedenKullaniciId : x.BulunanEsya!.KullaniciId;
+                await _bildirim.EkleAsync(digerTaraf, BildirimTuru.EslesmeIptal, "Eşleşme kapandı",
+                    $"\"{x.BulunanEsya!.Baslik}\" eşleşmesi, ilan sahibi ilanını kapattığı için kapatıldı.",
+                    esya: x.BulunanEsya, eslesme: x, ct: ct);
+            }
+        }
+
+        await _uow.KaydetAsync(ct);
+        await IlanDurumGuncelleyici.GuncelleAsync(_uow, simdi, ct, etkilenen.ToArray());
+        await _uow.KaydetAsync(ct);
+        await islem.CommitAsync(ct);
+        _log.LogInformation("İlan {Id} sahibi tarafından kapatıldı.", e.Id);
+        return await DetayAsync(kullaniciId, esyaId, yonetici: false, ct);
     }
 
     private static bool GuvenligeBirakilabilirMi(Esya e) =>

@@ -126,6 +126,10 @@ public class EsyalarController : ControllerBase
     [HttpPost("{id:int}/guvenlige-birakildi")]
     public Task<EsyaDetayDto> GuvenligeBirakildi(int id, CancellationToken ct) => _esya.GuvenligeBirakAsync(User.KullaniciId(), id, ct);
 
+    /// <summary>İlan sahibi: ilanını kapatır (ör. eşyasını kendisi buldu) → Kapatıldı.</summary>
+    [HttpPost("{id:int}/kapat")]
+    public Task<EsyaDetayDto> Kapat(int id, IlanKapatDto dto, CancellationToken ct) => _esya.KapatAsync(User.KullaniciId(), id, dto.Neden, ct);
+
     /// <summary>"Uygunsuz ilan bildir": yönetici incelemesine düşer.</summary>
     [HttpPost("{id:int}/sikayet")]
     public async Task<ActionResult<MesajYanitiDto>> Sikayet(int id, SikayetDto dto, CancellationToken ct)
