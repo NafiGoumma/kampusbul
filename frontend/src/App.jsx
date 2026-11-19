@@ -9,8 +9,11 @@ import { IlanDetaySayfasi, IlanlarimSayfasi, IlanListesiSayfasi, IlanVerSayfasi 
 import {
   EpostaDogrulaSayfasi, GirisSayfasi, KayitSayfasi, KvkkSayfasi, SifremiUnuttumSayfasi, SifreSifirlaSayfasi
 } from './sayfalar/KimlikSayfalari';
+import HesabimSayfasi from './sayfalar/HesabimSayfasi';
+import NasilKullanilirSayfasi from './sayfalar/NasilKullanilirSayfasi';
 // Chart.js yalnızca yönetici paneline gerekir: ayrı parça olarak yüklenir.
 const YoneticiSayfasi = lazy(() => import('./sayfalar/YoneticiSayfasi'));
+const AfisSayfasi = lazy(() => import('./sayfalar/AfisSayfasi'));
 
 function BulunamadiSayfasi() {
   return (
@@ -44,7 +47,10 @@ export default function App() {
         <Route path="/mesajlar" element={korumali(<MesajlarSayfasi />)} />
         <Route path="/mesajlar/:id" element={korumali(<MesajDetaySayfasi />)} />
         <Route path="/bildirimler" element={korumali(<BildirimlerSayfasi />)} />
+        <Route path="/hesabim" element={korumali(<HesabimSayfasi />)} />
         <Route path="/yonetici" element={korumali(<Suspense fallback={<Yukleniyor />}><YoneticiSayfasi /></Suspense>, true)} />
+        <Route path="/yonetici/afis" element={korumali(<Suspense fallback={<Yukleniyor />}><AfisSayfasi /></Suspense>, true)} />
+        <Route path="/nasil-kullanilir" element={<NasilKullanilirSayfasi />} />
 
         <Route path="*" element={<BulunamadiSayfasi />} />
       </Route>

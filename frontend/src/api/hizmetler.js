@@ -9,6 +9,7 @@ export const kimlikApi = {
   dogrulamaTekrar: (eposta) => veri(api.post('/api/kimlik/dogrulama-tekrar', { eposta })),
   ben: () => veri(api.get('/api/kimlik/ben')),
   sifreSifirlamaIste: (eposta) => veri(api.post('/api/kimlik/sifre-sifirlama-iste', { eposta })),
+  hesabimiSil: (sifre) => veri(api.post('/api/kimlik/hesabimi-sil', { sifre })),
   sifreSifirla: (kullaniciId, kod, yeniSifre) => veri(api.post('/api/kimlik/sifre-sifirla', { kullaniciId, kod, yeniSifre }))
 };
 
@@ -67,5 +68,8 @@ export const yoneticiApi = {
   istatistikler: () => veri(api.get('/api/yonetici/istatistikler')),
   kullaniciBildirimleri: (incelenmemis = true) => veri(api.get('/api/yonetici/kullanici-bildirimleri', { params: { incelenmemis } })),
   bildirimIncelendi: (id) => veri(api.post(`/api/yonetici/kullanici-bildirimleri/${id}/incelendi`)),
+  askidakiler: () => veri(api.get('/api/yonetici/kullanicilar/askidakiler')),
+  askiyaAl: (ogrenciNo, neden) => veri(api.post('/api/yonetici/kullanicilar/askiya-al', { ogrenciNo, neden })),
+  askidanCikar: (ogrenciNo) => veri(api.post('/api/yonetici/kullanicilar/askidan-cikar', { ogrenciNo })),
   eslesmeyiKapat: (id) => veri(api.post(`/api/yonetici/eslesmeler/${id}/kapat`))
 };

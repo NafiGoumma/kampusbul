@@ -36,6 +36,9 @@ public static class ServisKayitlari
         services.AddScoped<IIlanSuresiServisi, IlanSuresiServisi>();
         services.AddScoped<IKimlikServisi, KimlikServisi>();
         services.AddScoped<IKullaniciSorgulari, KullaniciSorgulari>();
+        services.AddScoped<IHesapServisi, HesapServisi>();
+        services.AddScoped<IHesapDurumu, HesapDurumu>();
+        services.AddMemoryCache();
 
         services.AddSingleton<IFotografIsleyici, FotografIsleyici>();
         services.AddSingleton<IDosyaDeposu, YerelDosyaDeposu>();

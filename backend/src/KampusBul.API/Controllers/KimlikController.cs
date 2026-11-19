@@ -82,4 +82,13 @@ public class KimlikController : ControllerBase
     [Authorize]
     [DisableRateLimiting]
     public Task<KullaniciDto> Ben(CancellationToken ct) => _kimlik.BenAsync(User.KullaniciId(), ct);
+
+    /// <summary>KVKK silme hakkı: şifreyle onaylanır; kişisel veriler silinir/anonimleştirilir, oturum kapanır.</summary>
+    [HttpPost("hesabimi-sil")]
+    [Authorize]
+    public async Task<ActionResult<MesajYanitiDto>> HesabimiSil(HesapSilDto dto, [FromServices] IHesapServisi hesap, CancellationToken ct)
+    {
+        await hesap.HesabimiSilAsync(User.KullaniciId(), dto.Sifre, ct);
+        return Ok(new MesajYanitiDto("Hesabınız ve kişisel verileriniz silindi. KampüsBul'u kullandığınız için teşekkürler."));
+    }
 }

@@ -46,6 +46,7 @@ public class KampusBulDbContext : IdentityDbContext<Kullanici, IdentityRole<int>
             b.Property(u => u.Ad).HasMaxLength(50).IsRequired();
             b.Property(u => u.Soyad).HasMaxLength(50).IsRequired();
             b.Property(u => u.KvkkMetinSurumu).HasMaxLength(20).IsRequired();
+            b.Property(u => u.AskiyaAlmaNedeni).HasMaxLength(300);
         });
         builder.Entity<IdentityRole<int>>().ToTable("Roller");
         builder.Entity<IdentityUserRole<int>>().ToTable("KullaniciRolleri");

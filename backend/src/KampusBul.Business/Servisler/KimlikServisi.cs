@@ -132,6 +132,8 @@ public sealed class KimlikServisi : IKimlikServisi
 
         if (!kullanici.EmailConfirmed)
             throw new KimlikHatasi("Giriş yapmadan önce e-posta adresinizi doğrulayın. Gelen kutunuzu (ve gereksiz klasörünü) kontrol edin.");
+        if (kullanici.AskiyaAlindi)
+            throw new KimlikHatasi("Hesabınız yönetici tarafından askıya alındı. İtiraz için proje ekibiyle iletişime geçin.");
 
         await _kullanicilar.ResetAccessFailedCountAsync(kullanici);
         var roller = (await _kullanicilar.GetRolesAsync(kullanici)).ToList();

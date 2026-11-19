@@ -19,6 +19,17 @@ public class Kullanici : IdentityUser<int>
     /// <summary>Onaylanan aydınlatma metninin sürümü.</summary>
     public string KvkkMetinSurumu { get; set; } = string.Empty;
 
+    /// <summary>Yönetici tarafından askıya alındı: giriş yapamaz, mevcut oturumu geçersizdir.</summary>
+    public bool AskiyaAlindi { get; set; }
+    public DateTime? AskiyaAlmaTarihi { get; set; }
+    public string? AskiyaAlmaNedeni { get; set; }
+
+    /// <summary>
+    /// Kullanıcı "Hesabımı sil" dedi (KVKK): kişisel veriler silindi / anonimleştirildi.
+    /// Satır, anonim istatistikler ve teslim kayıtları için kişiye bağlanmadan kalır.
+    /// </summary>
+    public DateTime? SilinmeTarihi { get; set; }
+
     public ICollection<Esya> Esyalar { get; set; } = new List<Esya>();
 
     public string AdSoyad => $"{Ad} {Soyad}";

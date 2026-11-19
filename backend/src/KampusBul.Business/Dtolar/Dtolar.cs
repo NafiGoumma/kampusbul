@@ -296,6 +296,33 @@ public class DogrulamaTekrarDto
     public string Eposta { get; set; } = string.Empty;
 }
 
+public class AskiyaAlDto
+{
+    [Required(ErrorMessage = "Öğrenci numarası zorunludur.")]
+    [StringLength(20)]
+    public string OgrenciNo { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Neden zorunludur.")]
+    [StringLength(300, MinimumLength = 5, ErrorMessage = "Neden 5–300 karakter olmalıdır.")]
+    public string Neden { get; set; } = string.Empty;
+}
+
+public class AskidanCikarDto
+{
+    [Required(ErrorMessage = "Öğrenci numarası zorunludur.")]
+    [StringLength(20)]
+    public string OgrenciNo { get; set; } = string.Empty;
+}
+
+public record AskidakiHesapDto(string OgrenciNo, string AdSoyad, DateTime? AskiyaAlmaTarihi, string? Neden);
+
+public class HesapSilDto
+{
+    [Required(ErrorMessage = "Şifrenizi girin.")]
+    [StringLength(100)]
+    public string Sifre { get; set; } = string.Empty;
+}
+
 public class SifreSifirlamaIsteDto
 {
     [Required(ErrorMessage = "E-posta zorunludur.")]

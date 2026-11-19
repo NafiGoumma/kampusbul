@@ -549,6 +549,16 @@ namespace KampusBul.DataAccess.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<bool>("AskiyaAlindi")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("AskiyaAlmaNedeni")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime?>("AskiyaAlmaTarihi")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
@@ -595,6 +605,9 @@ namespace KampusBul.DataAccess.Migrations
 
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("SilinmeTarihi")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Soyad")
                         .IsRequired()

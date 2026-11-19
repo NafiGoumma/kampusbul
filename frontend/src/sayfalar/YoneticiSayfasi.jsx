@@ -73,7 +73,7 @@ function Istatistikler() {
   );
 }
 
-function DenetimKarti({ d, onDegisti }) {
+function DenetimKarti({ d, onDegisti, onAskiyaAl }) {
   const [neden, setNeden] = useState('');
   const [hata, setHata] = useState('');
   const [mesgul, setMesgul] = useState(false);
@@ -101,7 +101,10 @@ function DenetimKarti({ d, onDegisti }) {
             </div>
             <h3 className="h6 mb-1"><Link to={`/ilanlar/${e.id}`}>{e.baslik}</Link></h3>
             <p className="small mb-1" style={{ whiteSpace: 'pre-wrap' }}>{d.aciklama}</p>
-            <p className="small text-body-secondary mb-2">İlan sahibi öğrenci no: {d.ilanSahibiOgrenciNo} · {zamanBicimle(e.olusturmaTarihi)}</p>
+            <p className="small text-body-secondary mb-2">
+              İlan sahibi öğrenci no: {d.ilanSahibiOgrenciNo} · {zamanBicimle(e.olusturmaTarihi)}
+              {' · '}<button type="button" className="btn btn-link btn-sm p-0 align-baseline link-danger" onClick={() => onAskiyaAl(d.ilanSahibiOgrenciNo)}>Hesabı askıya al…</button>
+            </p>
             {d.sikayetler.length > 0 && (
               <details className="mb-2">
                 <summary className="small">Şikâyetler ({d.sikayetler.length})</summary>
@@ -131,7 +134,7 @@ function DenetimKarti({ d, onDegisti }) {
   );
 }
 
-function IlanDenetimi() {
+function IlanDenetimi({ onAskiyaAl }) {
   const [yalnizBekleyen, setYalnizBekleyen] = useState(true);
   const [liste, setListe] = useState(null);
   const [hata, setHata] = useState('');
@@ -152,12 +155,12 @@ function IlanDenetimi() {
       <Uyari>{hata}</Uyari>
       {!liste && !hata && <Yukleniyor />}
       {liste?.length === 0 && <p>{yalnizBekleyen ? 'İnceleme bekleyen ilan yok.' : 'Şikâyet edilmiş ya da kaldırılmış ilan yok.'}</p>}
-      {liste?.length > 0 && <ul className="list-unstyled">{liste.map((d) => <DenetimKarti key={d.esya.id} d={d} onDegisti={yukle} />)}</ul>}
+      {liste?.length > 0 && <ul className="list-unstyled">{liste.map((d) => <DenetimKarti key={d.esya.id} d={d} onDegisti={yukle} onAskiyaAl={onAskiyaAl} />)}</ul>}
     </>
   );
 }
 
-function KullaniciBildirimleri() {
+function KullaniciBildirimleri({ onAskiyaAl }) {
   const [yalnizYeni, setYalnizYeni] = useState(true);
   const [liste, setListe] = useState(null);
   const [hata, setHata] = useState('');
@@ -207,6 +210,9 @@ function KullaniciBildirimleri() {
                     İncelendi
                   </button>
                 )}
+                <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => onAskiyaAl(b.bildirilenOgrenciNo)}>
+                  Bildirilen hesabı askıya al…
+                </button>
               </div>
             </li>
           ))}
@@ -216,13 +222,98 @@ function KullaniciBildirimleri() {
   );
 }
 
+/** Hesap askıya alma: askıdaki kişi giriş yapamaz, açık oturumu da düşer. */
+function Hesaplar({ dolgu }) {
+  const [no, setNo] = useState(dolgu ?? '');
+  const [neden, setNeden] = useState('');
+  const [liste, setListe] = useState(null);
+  const [durum, setDurum] = useState({ tamam: '', hata: '' });
+  const [mesgul, setMesgul] = useState(false);
+
+  const yukle = useCallback(() => yoneticiApi.askidakiler().then(setListe).catch((h) => setDurum({ tamam: '', hata: hataMetni(h) })), []);
+  useEffect(() => { yukle(); }, [yukle]);
+  useEffect(() => { if (dolgu) setNo(dolgu); }, [dolgu]);
+
+  async function islem(fn, mesaj) {
+    setMesgul(true); setDurum({ tamam: '', hata: '' });
+    try { await fn(); setDurum({ tamam: mesaj, hata: '' }); await yukle(); return true; }
+    catch (h) { setDurum({ tamam: '', hata: hataMetni(h) }); return false; }
+    finally { setMesgul(false); }
+  }
+
+  async function askiyaAl(e) {
+    e.preventDefault();
+    if (await islem(() => yoneticiApi.askiyaAl(no.trim(), neden.trim()), `${no.trim()} numaralı hesap askıya alındı.`)) {
+      setNo(''); setNeden('');
+    }
+  }
+
+  return (
+    <>
+      <h2 className="visually-hidden">Hesaplar</h2>
+      <Uyari tur="success">{durum.tamam}</Uyari>
+      <Uyari>{durum.hata}</Uyari>
+      <form onSubmit={askiyaAl} className="card card-body mb-4" aria-labelledby="aski-baslik">
+        <h3 id="aski-baslik" className="h6">Hesabı askıya al</h3>
+        <p className="small text-body-secondary">
+          Askıdaki kişi giriş yapamaz ve açık oturumu kapanır; ilanları ve eşleşmeleri olduğu gibi kalır (gerekirse ilan denetiminden kaldırın).
+          Kişiye site içi bildirim ve e-posta gider. Yönetici hesapları askıya alınamaz.
+        </p>
+        <div className="row g-2">
+          <div className="col-12 col-md-3">
+            <label htmlFor="aski-no" className="form-label small">Öğrenci no</label>
+            <input id="aski-no" className="form-control" inputMode="numeric" value={no} onChange={(e) => setNo(e.target.value)} maxLength={20} />
+          </div>
+          <div className="col-12 col-md-6">
+            <label htmlFor="aski-neden" className="form-label small">Neden (kişiye iletilir)</label>
+            <input id="aski-neden" className="form-control" value={neden} onChange={(e) => setNeden(e.target.value)} maxLength={300} />
+          </div>
+          <div className="col-12 col-md-3 d-flex align-items-end">
+            <button type="submit" className="btn btn-danger w-100" disabled={mesgul || !no.trim() || neden.trim().length < 5}>Askıya al</button>
+          </div>
+        </div>
+      </form>
+
+      <h3 className="h6">Askıdaki hesaplar</h3>
+      {!liste && <Yukleniyor />}
+      {liste?.length === 0 && <p className="small">Askıda hesap yok.</p>}
+      {liste?.length > 0 && (
+        <div className="table-responsive">
+          <table className="table table-sm align-middle bg-white">
+            <thead><tr><th scope="col">Öğrenci no</th><th scope="col">Ad soyad</th><th scope="col">Tarih</th><th scope="col">Neden</th><th scope="col"><span className="visually-hidden">İşlem</span></th></tr></thead>
+            <tbody>
+              {liste.map((h) => (
+                <tr key={h.ogrenciNo}>
+                  <td>{h.ogrenciNo}</td>
+                  <td>{h.adSoyad}</td>
+                  <td className="text-nowrap">{zamanBicimle(h.askiyaAlmaTarihi)}</td>
+                  <td>{h.neden}</td>
+                  <td className="text-end">
+                    <button type="button" className="btn btn-sm btn-outline-primary" disabled={mesgul}
+                      onClick={() => islem(() => yoneticiApi.askidanCikar(h.ogrenciNo), `${h.ogrenciNo} numaralı hesap yeniden etkin.`)}>
+                      Askıdan çıkar
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  );
+}
+
 export default function YoneticiSayfasi() {
   const [sekme, setSekme] = useState('istatistik');
-  const sekmeler = [['istatistik', 'İstatistikler'], ['denetim', 'İlan denetimi'], ['kullanici', 'Kullanıcı bildirimleri']];
+  const [askiDolgu, setAskiDolgu] = useState('');
+  const askiyaAlmayaGit = (no) => { setAskiDolgu(no); setSekme('hesaplar'); };
+  const sekmeler = [['istatistik', 'İstatistikler'], ['denetim', 'İlan denetimi'], ['kullanici', 'Kullanıcı bildirimleri'], ['hesaplar', 'Hesaplar']];
 
   return (
     <>
       <SayfaBasligi alt="Etki ölçütleri ve uygunsuz ilan incelemesi.">Yönetici paneli</SayfaBasligi>
+      <p className="small"><Link to="/yonetici/afis">QR kodlu duyuru afişini yazdır</Link></p>
       <div className="nav nav-tabs mb-3" role="tablist">
         {sekmeler.map(([k, ad]) => (
           <button key={k} id={`sekme-${k}`} type="button" role="tab" className={`nav-link ${sekme === k ? 'active' : ''}`}
@@ -231,8 +322,9 @@ export default function YoneticiSayfasi() {
       </div>
       <div id={`panel-${sekme}`} role="tabpanel" aria-labelledby={`sekme-${sekme}`}>
         {sekme === 'istatistik' && <Istatistikler />}
-        {sekme === 'denetim' && <IlanDenetimi />}
-        {sekme === 'kullanici' && <KullaniciBildirimleri />}
+        {sekme === 'denetim' && <IlanDenetimi onAskiyaAl={askiyaAlmayaGit} />}
+        {sekme === 'kullanici' && <KullaniciBildirimleri onAskiyaAl={askiyaAlmayaGit} />}
+        {sekme === 'hesaplar' && <Hesaplar dolgu={askiDolgu} />}
       </div>
     </>
   );

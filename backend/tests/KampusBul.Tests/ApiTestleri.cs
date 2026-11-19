@@ -244,6 +244,41 @@ public class ApiTestleri : IClassFixture<KampusBulApiFabrikasi>
     }
 
     [Fact]
+    public async Task AskiyaAlinanVeSilinenHesabinTokeni_HemenGecersizOlur()
+    {
+        var c = Istemci("10.0.0.7");
+        var token = await KayitOlVeGirAsync(c, "api.aski", "990100007");
+        c.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        Assert.Equal(HttpStatusCode.OK, (await c.GetAsync("/api/kimlik/ben")).StatusCode);
+
+        int yoneticiId;
+        using (var scope = _f.Services.CreateScope())
+        {
+            var um = scope.ServiceProvider.GetRequiredService<Microsoft.AspNetCore.Identity.UserManager<KampusBul.Entity.Kullanici>>();
+            var y = new KampusBul.Entity.Kullanici
+            {
+                UserName = "api.yonetici@ornek.invalid", Email = "api.yonetici@ornek.invalid", EmailConfirmed = true,
+                OgrenciNo = "990100099", Ad = "Api", Soyad = "Yönetici", KvkkMetinSurumu = "1.0"
+            };
+            Assert.True((await um.CreateAsync(y, "Guclu1234")).Succeeded);
+            await um.AddToRoleAsync(y, KampusBul.Entity.Roller.Yonetici);
+            yoneticiId = y.Id;
+            await scope.ServiceProvider.GetRequiredService<KampusBul.Business.Servisler.IHesapServisi>()
+                .AskiyaAlAsync(yoneticiId, "990100007", "Test amaçlı askı");
+        }
+        Assert.Equal(HttpStatusCode.Unauthorized, (await c.GetAsync("/api/kimlik/ben")).StatusCode);
+
+        using (var scope = _f.Services.CreateScope())
+            await scope.ServiceProvider.GetRequiredService<KampusBul.Business.Servisler.IHesapServisi>()
+                .AskidanCikarAsync(yoneticiId, "990100007");
+        Assert.Equal(HttpStatusCode.OK, (await c.GetAsync("/api/kimlik/ben")).StatusCode);
+
+        var sil = await c.PostAsJsonAsync("/api/kimlik/hesabimi-sil", new { sifre = "Guclu1234" });
+        Assert.Equal(HttpStatusCode.OK, sil.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await c.GetAsync("/api/kimlik/ben")).StatusCode);
+    }
+
+    [Fact]
     public async Task GuvenlikBasliklari_Eklenir()
     {
         var y = await Istemci("10.0.0.5").GetAsync("/saglik");

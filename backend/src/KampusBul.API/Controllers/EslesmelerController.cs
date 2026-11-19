@@ -186,6 +186,25 @@ public class YoneticiController : ControllerBase
         return NoContent();
     }
 
+    [HttpGet("kullanicilar/askidakiler")]
+    public Task<IReadOnlyList<AskidakiHesapDto>> Askidakiler([FromServices] IHesapServisi hesap, CancellationToken ct) =>
+        hesap.AskidakilerAsync(ct);
+
+    /// <summary>Öğrenci numarasıyla hesabı askıya al: giriş ve mevcut oturum engellenir.</summary>
+    [HttpPost("kullanicilar/askiya-al")]
+    public async Task<IActionResult> AskiyaAl(AskiyaAlDto dto, [FromServices] IHesapServisi hesap, CancellationToken ct)
+    {
+        await hesap.AskiyaAlAsync(User.KullaniciId(), dto.OgrenciNo, dto.Neden, ct);
+        return NoContent();
+    }
+
+    [HttpPost("kullanicilar/askidan-cikar")]
+    public async Task<IActionResult> AskidanCikar(AskidanCikarDto dto, [FromServices] IHesapServisi hesap, CancellationToken ct)
+    {
+        await hesap.AskidanCikarAsync(User.KullaniciId(), dto.OgrenciNo, ct);
+        return NoContent();
+    }
+
     [HttpPost("eslesmeler/{id:int}/kapat")]
     public async Task<IActionResult> EslesmeyiKapat(int id, CancellationToken ct)
     {

@@ -57,6 +57,17 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             RoleClaimType = "role",
             ClockSkew = TimeSpan.FromMinutes(1)
         };
+        o.Events = new JwtBearerEvents
+        {
+            // Askıya alınan ya da silinen hesabın elindeki token, süresi dolmadan da geçersiz olur.
+            OnTokenValidated = async ctx =>
+            {
+                var sub = ctx.Principal?.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
+                var durum = ctx.HttpContext.RequestServices.GetRequiredService<KampusBul.Business.Servisler.IHesapDurumu>();
+                if (!int.TryParse(sub, out var id) || !await durum.EtkinMiAsync(id, ctx.HttpContext.RequestAborted))
+                    ctx.Fail("Hesap etkin değil.");
+            }
+        };
     });
 
 builder.Services.AddAuthorizationBuilder()

@@ -70,6 +70,21 @@ describe('kayıt formu', () => {
     expect(screen.queryByLabelText('Yeni şifre')).not.toBeInTheDocument();
   });
 
+  it('hesap silme düğmesi şifre ve onay kutusu olmadan etkin değildir', async () => {
+    localStorage.setItem('kampusbul.oturum', JSON.stringify({
+      token: 'x', sonGecerlilik: new Date(Date.now() + 3600_000).toISOString(),
+      kullanici: { id: 1, ad: 'Test', soyad: 'Öğrenci', roller: ['Ogrenci'] }
+    }));
+    const { default: HesabimSayfasi } = await import('../sayfalar/HesabimSayfasi');
+    cizim('/hesabim', [<Route key="h" path="/hesabim" element={<HesabimSayfasi />} />]);
+    const dugme = screen.getByRole('button', { name: 'Hesabımı kalıcı olarak sil' });
+    expect(dugme).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Onaylamak için şifreniz'), { target: { value: 'Sifre1234' } });
+    expect(dugme).toBeDisabled();
+    fireEvent.click(screen.getByLabelText(/kalıcı olarak silineceğini anladım/));
+    expect(dugme).toBeEnabled();
+  });
+
   it('telefon numarası alanı yoktur', () => {
     cizim('/kayit', [<Route key="k" path="/kayit" element={<KayitSayfasi />} />]);
     expect(screen.queryByLabelText(/telefon/i)).not.toBeInTheDocument();

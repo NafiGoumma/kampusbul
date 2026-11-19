@@ -66,7 +66,9 @@ export default function Yerlesim() {
                   {yonetici && <MenuBaglantisi to="/yonetici" onClick={kapat}>Yönetici</MenuBaglantisi>}
                 </ul>
                 <div className="d-flex align-items-center gap-2 pb-2 pb-lg-0">
-                  <span className="navbar-text small text-white">{kullanici.ad} {kullanici.soyad}</span>
+                  <NavLink to="/hesabim" className="nav-link small text-white" onClick={kapat} aria-label={`Hesabım: ${kullanici.ad} ${kullanici.soyad}`}>
+                    {kullanici.ad} {kullanici.soyad}
+                  </NavLink>
                   <button type="button" className="btn btn-sm btn-light" onClick={() => { cikis(); git('/giris'); }}>Çıkış</button>
                 </div>
               </>
@@ -93,6 +95,7 @@ export default function Yerlesim() {
           </p>
           <p className="mb-0">
             Telefon numaranızı paylaşmayın; iletişim için site içi mesajlaşmayı kullanın. Buluşmaları gündüz ve kalabalık yerlerde yapın.
+            {' · '}<Link to="/nasil-kullanilir">Nasıl kullanılır?</Link>
             {' · '}<Link to="/kvkk">KVKK Aydınlatma Metni</Link>
           </p>
         </div>

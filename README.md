@@ -25,10 +25,18 @@ Kayıp / Bulundu Kaydı → Eşleşme Bulundu → Sahiplik Doğrulandı → Tesl
 | Doğrulama | Kaybeden "Bu benim" diyerek eşyayı tarif eder. Bulan kişi tarifi kendi girdiği gizli ayrıntıyla karşılaştırıp onaylar ya da reddeder. Bir eşya için en fazla 2 talep reddedilebilir (tahmin denemesine karşı). |
 | Teslim | Taraflar telefon numarası paylaşmadan site içi mesajlaşır. Kaybeden **tek kullanımlık teslim kodunu** oluşturur ve buluşmada söyler. Bulan kişi kartta adı kontrol edip kodu girer, teslim kayda geçer. |
 | Kampüs güvenliği | Değerli eşyalarda bulan kişi eşyayı kampüs güvenlik birimine bırakıp ilanında işaretleyebilir. Sahiplik doğrulanınca sahibi eşyayı öğrenci kartıyla güvenlikten alır ve "Teslim aldım" diyerek teslimi kayda geçirir; bu yolda teslim kodu kullanılmaz. |
+| Hesap | Öğrenci "Hesabım" sayfasından hesabını silebilir (KVKK): kişisel veriler silinir ya da anonimleştirilir, tamamlanmış teslimler yalnızca anonim istatistik olarak kalır. Yönetici bir hesabı askıya alabilir; askıdaki kişinin açık oturumu da hemen düşer. |
 | Sorun bildirme | Eşleşmenin iki tarafı da karşı tarafı yöneticiye **bildirebilir** ya da eşleşmeyi **engelleyebilir**. Engelleme eşleşmeyi kapatır ve mesajlaşmayı durdurur; bulan kişi engellediyse aynı öğrenci o eşyaya yeniden talep açamaz. |
 | Süre dolumu | `BackgroundService` saatte bir çalışır, 60 günü dolan ilanları kapatır ve bulan kişiye eşyayı kampüs güvenliğine ya da kolluğa teslim edebileceğini hatırlatır. |
 
 ---
+
+## Belgeler
+
+- [Kullanım kılavuzu](docs/KULLANIM_KILAVUZU.md): öğrenciler ve yöneticiler için, ekran görüntülü. Uygulamada da **Nasıl kullanılır?** sayfası var.
+- [Azure'da yayın](docs/AZURE_YAYIN.md): App Service + Azure SQL ile adım adım kurulum.
+- **API:** Geliştirmede Swagger arayüzü `/swagger`, OpenAPI belgesi `/openapi/v1.json` adresindedir.
+- **QR afiş:** Yönetici panelinden yazdırılabilir A4 duyuru afişi (`/yonetici/afis`) açılır.
 
 ## Mimari
 
@@ -51,7 +59,12 @@ SQL Server / Azure SQL (EF Core Code-First)
 
 ASP.NET Core Identity ayrıca kendi altyapı tablolarını oluşturur: `Roller`, `KullaniciRolleri`, `KullaniciTalepleri`, `KullaniciGirisleri`, `KullaniciTokenlari`, `RolTalepleri`.
 
-Kampüs güvenliği seçeneği ve engelleme için yeni tablo açılmadı; ilgili tablolara kolon eklendi: `Esyalar.GuvenligeBirakildi`, `TeslimKayitlari.GuvenlikBirimindenAlindi`, `Eslesmeler.EngelleyenKullaniciId`.
+Sonradan eklenen özellikler için yeni tablo açılmadı; ilgili tablolara kolon eklendi:
+
+- **Kampüs güvenliği:** `Esyalar.GuvenligeBirakildi`, `TeslimKayitlari.GuvenlikBirimindenAlindi`
+- **Engelleme:** `Eslesmeler.EngelleyenKullaniciId`
+- **İlan kapatma:** `Esyalar.KapatmaNedeni`
+- **Askıya alma ve hesap silme:** `Kullanicilar.AskiyaAlindi`, `Kullanicilar.SilinmeTarihi`
 
 "Uygunsuz ilan bildir" şikâyetleri ve kullanıcı bildirimleri ayrı bir tabloya yazılmaz. Her şikâyet yöneticilere `Bildirimler` kaydı olarak düşer (`Tur = UygunsuzIlanBildirimi`, gönderen ve ilan referansıyla). İlanın kendisinde de şikâyet sayısı ve "inceleme bekliyor" alanları tutulur.
 
@@ -106,8 +119,8 @@ npm run dev        # http://localhost:5173  (/api istekleri https://localhost:72
 ### 3. Testler
 
 ```powershell
-cd backend;  dotnet test     # 127 test: kurallar, durum geçişleri, teslim akışı, kampüs güvenliği, bildir/engelle, ilan kapatma, 60 gün, EXIF, kilitleme, şifre sıfırlama, API
-cd frontend; npm test        # 21 test: biçim yardımcıları, erişim yönlendirmesi, kayıt ve şifre sıfırlama formları
+cd backend;  dotnet test     # 132 test: kurallar, durum geçişleri, teslim akışı, kampüs güvenliği, bildir/engelle, ilan kapatma, askıya alma, hesap silme, 60 gün, EXIF, kilitleme, şifre sıfırlama, API
+cd frontend; npm test        # 22 test: biçim yardımcıları, erişim yönlendirmesi, kayıt / şifre sıfırlama / hesap silme formları
 ```
 
 Arka uç testleri bellek içi SQLite, sahte saat (`FakeTimeProvider`) ve sahte e-posta göndericiyle çalışır. Kullanılan tüm veriler uydurmadır.

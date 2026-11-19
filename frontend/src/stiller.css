@@ -83,6 +83,27 @@ body { background: #f7f8fa; }
 .grafik-kutusu { position: relative; height: 280px; }
 .kpi-deger { font-size: clamp(1.15rem, 5vw, 1.75rem); line-height: 1.25; font-weight: 700; font-variant-numeric: tabular-nums; }
 
+/* ---- Yazdırılabilir A4 afiş ---- */
+.afis { background: #fff; color: #111; max-width: 190mm; margin: 0 auto; padding: 12mm; border: 1px solid #dee2e6; text-align: center; }
+.afis-ust { font-size: 1rem; color: #333; margin-bottom: .5rem; }
+.afis-baslik { font-size: clamp(1.6rem, 6vw, 2.6rem); font-weight: 800; line-height: 1.15; margin-bottom: .5rem; }
+.afis-marka { font-size: clamp(2rem, 9vw, 3.5rem); font-weight: 800; color: #0b5ed7; margin-bottom: 1rem; }
+.afis-adimlar { text-align: left; max-width: 150mm; margin: 0 auto 1rem; font-size: 1.05rem; }
+.afis-adimlar li { margin-bottom: .4rem; }
+.afis-qr { width: min(70mm, 70vw); margin: 0 auto; }
+.afis-qr svg { width: 100%; height: auto; display: block; }
+.afis-adres { font-size: 1.3rem; font-weight: 700; margin: .5rem 0; word-break: break-all; }
+.afis-not { font-size: 1rem; }
+.afis-alt { font-size: .8rem; color: #444; margin-top: 1rem; margin-bottom: 0; }
+
+@media print {
+  @page { size: A4 portrait; margin: 10mm; }
+  body { background: #fff !important; }
+  .ust-menu, footer, .atla-baglantisi, .d-print-none { display: none !important; }
+  #ana-icerik { padding: 0 !important; }
+  .afis { border: 0; max-width: none; padding: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }

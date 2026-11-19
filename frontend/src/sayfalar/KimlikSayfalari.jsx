@@ -6,14 +6,14 @@ import { SayfaBasligi, Uyari } from '../bilesenler/Ortak';
 import { hataMetni, IZINLI_ALAN_ADI, ogrenciEpostasiMi, sifreHatalari } from '../yardimcilar/bicim';
 
 export function GirisSayfasi() {
-  const { giris, girisYapti } = useOturum();
+  const { giris, girisYapti, cikisBilgisi } = useOturum();
   const git = useNavigate();
   const konum = useLocation();
   const [eposta, setEposta] = useState('');
   const [sifre, setSifre] = useState('');
   const [hata, setHata] = useState('');
   const [dogrulanmamis, setDogrulanmamis] = useState(false);
-  const [bilgi, setBilgi] = useState('');
+  const [bilgi, setBilgi] = useState(cikisBilgisi || '');
   const [gonderiliyor, setGonderiliyor] = useState(false);
 
   if (girisYapti) return <Navigate to={konum.state?.geri ?? '/'} replace />;
@@ -48,6 +48,7 @@ export function GirisSayfasi() {
     <div className="row justify-content-center">
       <div className="col-12 col-sm-10 col-md-7 col-lg-5">
         <SayfaBasligi alt="Kayıp eşyanı bul, bulduğun eşyayı sahibine ulaştır.">Giriş yap</SayfaBasligi>
+        <p className="small"><Link to="/nasil-kullanilir">KampüsBul nasıl çalışır?</Link></p>
         <Uyari>{hata}</Uyari>
         <Uyari tur="success">{bilgi}</Uyari>
         {dogrulanmamis && (
@@ -369,13 +370,16 @@ export function KvkkSayfasi() {
 
       <h2 className="h5">5. Saklama süresi</h2>
       <p>
-        İlanlar en fazla 60 gün yayında kalır. Proje süresince oluşan test verileri proje sonunda silinir.
+        İlanlar en fazla 60 gün yayında kalır. Hesabınızı sildiğinizde kişisel verileriniz, ilan metinleriniz, fotoğraflarınız ve
+        mesajlarınız silinir; tamamlanmış teslimler kimseyle ilişkilendirilmeden yalnızca anonim istatistik olarak kalır.
+        Proje süresince oluşan test verileri proje sonunda silinir.
       </p>
 
       <h2 className="h5">6. Haklarınız (KVKK md. 11)</h2>
       <p>
         Verilerinizin işlenip işlenmediğini öğrenme, bilgi talep etme, düzeltilmesini veya silinmesini isteme ve
-        açık rızanızı geri alma haklarına sahipsiniz. Başvurularınızı proje ekibine iletebilirsiniz.
+        açık rızanızı geri alma haklarına sahipsiniz. Hesabınızı ve kişisel verilerinizi giriş yaptıktan sonra
+        "Hesabım" sayfasından kendiniz silebilirsiniz. Diğer başvurularınızı proje ekibine iletebilirsiniz.
       </p>
       <p className="mb-0"><Link to="/kayit">Kayıt sayfasına dön</Link></p>
     </article>
