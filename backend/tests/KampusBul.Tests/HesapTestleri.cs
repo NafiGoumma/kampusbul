@@ -85,7 +85,8 @@ public class HesapTestleri : IAsyncLifetime
         var oncekiIstatistik = await Calistir(sp => sp.GetRequiredService<IYoneticiServisi>().IstatistiklerAsync());
 
         // b) Silinenin fotoğraflı bulunan ilanı + ona gelen açık talep + mesaj
-        var benimBulunan = await _o.IlanVerAsync(silinen, EsyaTuru.Bulunan, kategoriId: 6, gizli: "Sapında kişisel bir not var");
+        var benimBulunan = await _o.IlanVerAsync(silinen, EsyaTuru.Bulunan, kategoriId: 6, gizli: "Sapında kişisel bir not var",
+            renk: "Lacivert", marka: "Örnek Marka");
         var gelenTalep = await Calistir(sp => sp.GetRequiredService<ISahiplikServisi>().TalepOlusturAsync(diger,
             new SahiplikTalebiDto { BulunanEsyaId = benimBulunan.Id, Aciklama = "Mavi bir şemsiye, sapı siyah" }));
         await Calistir(sp => sp.GetRequiredService<IMesajServisi>().GonderAsync(silinen, gelenTalep.Id, "Kişisel bilgi içeren bir mesaj"));
@@ -117,6 +118,8 @@ public class HesapTestleri : IAsyncLifetime
         Assert.Equal(EsyaDurumu.Kapatildi, ilan.Durum);
         Assert.Equal(HesapServisi.SilinmisIlanBasligi, ilan.Baslik);
         Assert.Null(ilan.GizliAyrinti);
+        Assert.Null(ilan.Renk);
+        Assert.Null(ilan.Marka);
         Assert.Equal(0, await _o.DbAsync(db => db.EsyaFotograflari.CountAsync(f => f.EsyaId == benimBulunan.Id)));
         var depo = _o.Saglayici.GetRequiredService<KampusBul.Business.Altyapi.IDosyaDeposu>();
         Assert.All(dosyalar, d => Assert.Null(depo.Ac(d)));

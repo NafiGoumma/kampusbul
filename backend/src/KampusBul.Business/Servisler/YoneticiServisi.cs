@@ -59,6 +59,8 @@ public sealed class YoneticiServisi : IYoneticiServisi
         return ilanlar.Select(e => new DenetimIlaniDto(
                 Donusturucu.Ozet(e, kullaniciId: 0),
                 e.Aciklama,
+                e.Renk,
+                e.Marka,
                 e.SikayetSayisi,
                 e.IncelemeBekliyor,
                 e.YayindanKaldirildi,

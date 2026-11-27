@@ -29,6 +29,8 @@ public record EsyaDetayDto(
     EsyaTuru Tur,
     string Baslik,
     string Aciklama,
+    string? Renk,
+    string? Marka,
     int KategoriId,
     string KategoriAd,
     int KonumId,
@@ -73,6 +75,14 @@ public class EsyaOlusturDto
     [Required(ErrorMessage = "Açıklama zorunludur.")]
     [StringLength(1000, MinimumLength = 10, ErrorMessage = "Açıklama 10–1000 karakter olmalıdır.")]
     public string Aciklama { get; set; } = string.Empty;
+
+    /// <summary>İsteğe bağlı; ilanda görünür.</summary>
+    [StringLength(30, ErrorMessage = "Renk en fazla 30 karakter olabilir.")]
+    public string? Renk { get; set; }
+
+    /// <summary>İsteğe bağlı; ilanda görünür.</summary>
+    [StringLength(50, ErrorMessage = "Marka/model en fazla 50 karakter olabilir.")]
+    public string? Marka { get; set; }
 
     [Range(1, int.MaxValue, ErrorMessage = "Kategori seçiniz.")]
     public int KategoriId { get; set; }
@@ -207,6 +217,8 @@ public record SikayetOzetDto(string Neden, DateTime Tarih);
 public record DenetimIlaniDto(
     EsyaOzetDto Esya,
     string Aciklama,
+    string? Renk,
+    string? Marka,
     int SikayetSayisi,
     bool IncelemeBekliyor,
     bool YayindanKaldirildi,

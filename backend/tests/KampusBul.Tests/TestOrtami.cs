@@ -124,7 +124,8 @@ public sealed class TestOrtami : IAsyncDisposable
     public DateOnly Bugun => Business.Kurallar.TurkiyeSaati.Bugun(Saat);
 
     public async Task<EsyaDetayDto> IlanVerAsync(int kullaniciId, EsyaTuru tur, int kategoriId = 1, int konumId = 1,
-        int gunOnce = 0, string? gizli = "Arkasında mavi bir çıkartma var", int fotografSayisi = -1)
+        int gunOnce = 0, string? gizli = "Arkasında mavi bir çıkartma var", int fotografSayisi = -1,
+        string? renk = null, string? marka = null)
     {
         var dto = new EsyaOlusturDto
         {
@@ -134,7 +135,9 @@ public sealed class TestOrtami : IAsyncDisposable
             KategoriId = kategoriId,
             KonumId = konumId,
             OlayTarihi = Bugun.AddDays(-gunOnce),
-            GizliAyrinti = tur == EsyaTuru.Bulunan ? gizli : null
+            GizliAyrinti = tur == EsyaTuru.Bulunan ? gizli : null,
+            Renk = renk,
+            Marka = marka
         };
         var adet = fotografSayisi >= 0 ? fotografSayisi : (tur == EsyaTuru.Bulunan ? 1 : 0);
         var dosyalar = Enumerable.Range(0, adet).Select(_ => TestFotografi()).ToList();

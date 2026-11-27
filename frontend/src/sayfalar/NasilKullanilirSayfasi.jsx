@@ -35,7 +35,7 @@ export default function NasilKullanilirSayfasi() {
 
       <Bolum id="kaybettim" baslik="2. Eşyamı kaybettim">
         <ol>
-          <li><strong>İlan ver → Eşyamı kaybettim</strong>: kategori, kaybettiğin yer ve günü seç; kısa bir açıklama yaz. Fotoğraf isteğe bağlı.</li>
+          <li><strong>İlan ver → Eşyamı kaybettim</strong>: kategori, kaybettiğin yer ve günü seç; kısa bir açıklama yaz. İstersen renk ve marka/model de ekle. Fotoğraf isteğe bağlı.</li>
           <li>Aynı kategori ve yerde, ±3 gün içinde bulunan bir eşya kaydedilirse sana <strong>site içi bildirim ve e-posta</strong> gelir.</li>
           <li>Eşleşmeyi açıp <strong>“Bu benim”</strong> de ve eşyanı yalnızca sahibinin bilebileceği bir ayrıntıyla tarif et
             (ör. “iç cebinde sinema bileti var”). Listede gördüğün bulunan bir ilandan da doğrudan “Bu benim” diyebilirsin.</li>
@@ -47,7 +47,8 @@ export default function NasilKullanilirSayfasi() {
         <ol>
           <li><strong>İlan ver → Bir eşya buldum</strong>: en az bir <strong>fotoğraf</strong> ekle. Fotoğraftaki kart numarası, kimlik bilgisi ya da yüz varsa kapat.
             Fotoğrafın konum bilgisi otomatik silinir.</li>
-          <li><strong>Gizli ayırt edici bilgi</strong> alanına ilanda görünmeyen bir ayrıntı yaz. Bunu yalnızca sen görürsün.</li>
+          <li><strong>Gizli ayırt edici bilgi</strong> alanına ilanda görünmeyen bir ayrıntı yaz. Bunu yalnızca sen görürsün.
+            Renk ve marka/model herkese görünür; sakladığın ayrıntıyı oraya yazma.</li>
           <li>Biri “Bu benim” dediğinde tarifi, yazdığın gizli ayrıntıyla karşılaştır: uyuşuyorsa <strong>Onayla</strong>, uyuşmuyorsa <strong>Reddet</strong>.</li>
           <li>Değerli bir eşyaysa (telefon, cüzdan, kimlik…) sahibiyle buluşmak yerine <strong>kampüs güvenlik birimine bırakıp</strong> ilanında işaretleyebilirsin.</li>
         </ol>

@@ -6,8 +6,9 @@ namespace KampusBul.DataAccess.Tohum;
 
 /// <summary>
 /// Migration ile gelen sabit veriler: roller, kategoriler, konumlar.
-/// Konum listesi pilot alan (Teknoloji Fakültesi, Alaeddin Keykubat Yerleşkesi) için ÖRNEKTİR;
-/// ekip gerçek bina/alan adlarına göre güncelleyip yeni bir migration üretmelidir.
+/// Konum listesi pilot alan (Teknoloji Fakültesi, Alaeddin Keykubat Yerleşkesi) için kamuya açık
+/// kaynaklara göre hazırlanmıştır (bkz. docs/KONUMLAR.md); pilot öncesi yerinde doğrulanmalıdır.
+/// Eşleştirme "aynı konum" şartı aradığından liste bilerek kaba tutulmuştur (blok/oda düzeyine inilmez).
 /// </summary>
 public static class TohumVerisi
 {
@@ -31,20 +32,27 @@ public static class TohumVerisi
         "Diğer"
     ];
 
-    public static readonly string[] KonumAdlari =
+    /// <summary>
+    /// (Id, Ad, Sıra). Id'ler kalıcıdır: mevcut ilanlar bu Id'lere bağlıdır, bir konum kaldırılacaksa
+    /// silinmez, Aktif=false yapılır. Sıra, listede görünme sırasıdır ("Diğer" her zaman en sonda).
+    /// </summary>
+    public static readonly (int Id, string Ad, int Sira)[] Konumlar =
     [
-        "Teknoloji Fakültesi – Giriş ve Fuaye",
-        "Teknoloji Fakültesi – Derslikler",
-        "Teknoloji Fakültesi – Amfiler",
-        "Teknoloji Fakültesi – Laboratuvarlar",
-        "Teknoloji Fakültesi – Kantin",
-        "Teknoloji Fakültesi – Çalışma Salonu",
-        "Teknoloji Fakültesi – Koridor ve Merdivenler",
-        "Teknoloji Fakültesi – Bahçe ve Otopark",
-        "Merkez Kütüphane",
-        "Merkez Yemekhane",
-        "Kampüs Ulaşım Durakları",
-        "Kampüs İçi – Diğer"
+        (1, "Teknoloji Fakültesi – Giriş ve Fuaye (A ve B Blok)", 1),
+        (2, "Teknoloji Fakültesi – Derslikler", 2),
+        (3, "Teknoloji Fakültesi – Seminer ve Toplantı Salonları", 3),
+        (4, "Teknoloji Fakültesi – Bilgisayar Laboratuvarları", 4),
+        (6, "Teknoloji Fakültesi – Diğer Laboratuvarlar", 5),
+        (5, "Teknoloji Fakültesi – Kantinler", 6),
+        (7, "Teknoloji Fakültesi – Koridor ve Merdivenler", 7),
+        (8, "Teknoloji Fakültesi – Bahçe ve Otopark", 8),
+        (14, "Diğer Fakülte Binaları", 9),
+        (9, "Merkez Kütüphane", 10),
+        (10, "Merkezi Kafeterya (Yemekhane)", 11),
+        (13, "Spor Tesisleri", 12),
+        (11, "Kampüs İçi Tramvay Durakları", 13),
+        (15, "Kampüs İçi – Yollar ve Yeşil Alanlar", 14),
+        (12, "Kampüs İçi – Diğer", 15)
     ];
 
     public static void Uygula(ModelBuilder builder)
@@ -57,6 +65,6 @@ public static class TohumVerisi
             KategoriAdlari.Select((ad, i) => new Kategori { Id = i + 1, Ad = ad, Sira = i + 1, Aktif = true }));
 
         builder.Entity<Konum>().HasData(
-            KonumAdlari.Select((ad, i) => new Konum { Id = i + 1, Ad = ad, Sira = i + 1, Aktif = true }));
+            Konumlar.Select(k => new Konum { Id = k.Id, Ad = k.Ad, Sira = k.Sira, Aktif = true }));
     }
 }

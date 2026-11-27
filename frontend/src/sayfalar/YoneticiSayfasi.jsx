@@ -101,6 +101,7 @@ function DenetimKarti({ d, onDegisti, onAskiyaAl }) {
             </div>
             <h3 className="h6 mb-1"><Link to={`/ilanlar/${e.id}`}>{e.baslik}</Link></h3>
             <p className="small mb-1" style={{ whiteSpace: 'pre-wrap' }}>{d.aciklama}</p>
+            {(d.renk || d.marka) && <p className="small mb-1">{[d.renk && `Renk: ${d.renk}`, d.marka && `Marka / model: ${d.marka}`].filter(Boolean).join(' · ')}</p>}
             <p className="small text-body-secondary mb-2">
               İlan sahibi öğrenci no: {d.ilanSahibiOgrenciNo} · {zamanBicimle(e.olusturmaTarihi)}
               {' · '}<button type="button" className="btn btn-link btn-sm p-0 align-baseline link-danger" onClick={() => onAskiyaAl(d.ilanSahibiOgrenciNo)}>Hesabı askıya al…</button>

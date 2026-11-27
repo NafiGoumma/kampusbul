@@ -92,6 +92,8 @@ public sealed class EsyaServisi : IEsyaServisi
             Tur = dto.Tur,
             Baslik = TelefonMaskeleyici.Maskele(dto.Baslik.Trim()),
             Aciklama = TelefonMaskeleyici.Maskele(dto.Aciklama.Trim()),
+            Renk = IstegeBagliMetin(dto.Renk),
+            Marka = IstegeBagliMetin(dto.Marka),
             KategoriId = dto.KategoriId,
             KonumId = dto.KonumId,
             OlayTarihi = dto.OlayTarihi,
@@ -181,7 +183,7 @@ public sealed class EsyaServisi : IEsyaServisi
         }
 
         return new EsyaDetayDto(
-            e.Id, e.Tur, e.Baslik, e.Aciklama,
+            e.Id, e.Tur, e.Baslik, e.Aciklama, e.Renk, e.Marka,
             e.KategoriId, e.Kategori?.Ad ?? string.Empty,
             e.KonumId, e.Konum?.Ad ?? string.Empty,
             e.OlayTarihi, e.Durum, Etiketler.Durum(e.Tur, e.Durum),
@@ -194,6 +196,10 @@ public sealed class EsyaServisi : IEsyaServisi
             benim && KapatilabilirMi(e),
             (benim || yonetici) ? e.KapatmaNedeni : null);
     }
+
+    /// <summary>Boş bırakılan isteğe bağlı alanı null yapar; telefon numarası yazılmışsa gizler.</summary>
+    private static string? IstegeBagliMetin(string? metin) =>
+        string.IsNullOrWhiteSpace(metin) ? null : TelefonMaskeleyici.Maskele(metin.Trim());
 
     private static bool KapatilabilirMi(Esya e) => e.Durum is EsyaDurumu.Acik or EsyaDurumu.EslesmeBulundu;
 

@@ -203,11 +203,19 @@ namespace KampusBul.DataAccess.Migrations
                     b.Property<int>("KullaniciId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Marka")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<DateOnly>("OlayTarihi")
                         .HasColumnType("date");
 
                     b.Property<DateTime>("OlusturmaTarihi")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("Renk")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
 
                     b.Property<int>("SikayetSayisi")
                         .HasColumnType("int");
@@ -450,7 +458,7 @@ namespace KampusBul.DataAccess.Migrations
                         new
                         {
                             Id = 1,
-                            Ad = "Teknoloji Fakültesi – Giriş ve Fuaye",
+                            Ad = "Teknoloji Fakültesi – Giriş ve Fuaye (A ve B Blok)",
                             Aktif = true,
                             Sira = 1
                         },
@@ -464,28 +472,28 @@ namespace KampusBul.DataAccess.Migrations
                         new
                         {
                             Id = 3,
-                            Ad = "Teknoloji Fakültesi – Amfiler",
+                            Ad = "Teknoloji Fakültesi – Seminer ve Toplantı Salonları",
                             Aktif = true,
                             Sira = 3
                         },
                         new
                         {
                             Id = 4,
-                            Ad = "Teknoloji Fakültesi – Laboratuvarlar",
+                            Ad = "Teknoloji Fakültesi – Bilgisayar Laboratuvarları",
                             Aktif = true,
                             Sira = 4
                         },
                         new
                         {
-                            Id = 5,
-                            Ad = "Teknoloji Fakültesi – Kantin",
+                            Id = 6,
+                            Ad = "Teknoloji Fakültesi – Diğer Laboratuvarlar",
                             Aktif = true,
                             Sira = 5
                         },
                         new
                         {
-                            Id = 6,
-                            Ad = "Teknoloji Fakültesi – Çalışma Salonu",
+                            Id = 5,
+                            Ad = "Teknoloji Fakültesi – Kantinler",
                             Aktif = true,
                             Sira = 6
                         },
@@ -505,31 +513,52 @@ namespace KampusBul.DataAccess.Migrations
                         },
                         new
                         {
-                            Id = 9,
-                            Ad = "Merkez Kütüphane",
+                            Id = 14,
+                            Ad = "Diğer Fakülte Binaları",
                             Aktif = true,
                             Sira = 9
                         },
                         new
                         {
-                            Id = 10,
-                            Ad = "Merkez Yemekhane",
+                            Id = 9,
+                            Ad = "Merkez Kütüphane",
                             Aktif = true,
                             Sira = 10
                         },
                         new
                         {
-                            Id = 11,
-                            Ad = "Kampüs Ulaşım Durakları",
+                            Id = 10,
+                            Ad = "Merkezi Kafeterya (Yemekhane)",
                             Aktif = true,
                             Sira = 11
+                        },
+                        new
+                        {
+                            Id = 13,
+                            Ad = "Spor Tesisleri",
+                            Aktif = true,
+                            Sira = 12
+                        },
+                        new
+                        {
+                            Id = 11,
+                            Ad = "Kampüs İçi Tramvay Durakları",
+                            Aktif = true,
+                            Sira = 13
+                        },
+                        new
+                        {
+                            Id = 15,
+                            Ad = "Kampüs İçi – Yollar ve Yeşil Alanlar",
+                            Aktif = true,
+                            Sira = 14
                         },
                         new
                         {
                             Id = 12,
                             Ad = "Kampüs İçi – Diğer",
                             Aktif = true,
-                            Sira = 12
+                            Sira = 15
                         });
                 });
 

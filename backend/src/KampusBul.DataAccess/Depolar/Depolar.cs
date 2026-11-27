@@ -115,7 +115,8 @@ public class EsyaRepository : Repository<Esya>, IEsyaRepository
         {
             // EF Core bunu parametreli LIKE sorgusuna çevirir (SQL enjeksiyonuna kapalı).
             var kelime = kriter.AnahtarKelime.Trim();
-            q = q.Where(e => e.Baslik.Contains(kelime) || e.Aciklama.Contains(kelime));
+            q = q.Where(e => e.Baslik.Contains(kelime) || e.Aciklama.Contains(kelime)
+                || (e.Renk != null && e.Renk.Contains(kelime)) || (e.Marka != null && e.Marka.Contains(kelime)));
         }
 
         var toplam = await q.CountAsync(ct);

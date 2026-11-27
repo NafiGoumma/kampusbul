@@ -10,6 +10,12 @@ public class Esya
     public string Baslik { get; set; } = string.Empty;
     public string Aciklama { get; set; } = string.Empty;
 
+    /// <summary>İsteğe bağlı renk (ör. "Siyah"). İlanda görünür; gizli ayırt edici bilgi buraya yazılmamalıdır.</summary>
+    public string? Renk { get; set; }
+
+    /// <summary>İsteğe bağlı marka/model (ör. "Casio"). İlanda görünür.</summary>
+    public string? Marka { get; set; }
+
     public int KategoriId { get; set; }
     public Kategori? Kategori { get; set; }
 

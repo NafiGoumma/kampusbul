@@ -35,6 +35,8 @@ Kayıp / Bulundu Kaydı → Eşleşme Bulundu → Sahiplik Doğrulandı → Tesl
 
 - [Kullanım kılavuzu](docs/KULLANIM_KILAVUZU.md): öğrenciler ve yöneticiler için, ekran görüntülü. Uygulamada da **Nasıl kullanılır?** sayfası var.
 - [Azure'da yayın](docs/AZURE_YAYIN.md): App Service + Azure SQL ile adım adım kurulum.
+- [Veritabanı (ER diyagramı)](docs/VERITABANI.md): 9 tablo, ilişkiler ve alan notları.
+- [Konum listesi](docs/KONUMLAR.md): pilot alan konumları, kaynakları ve yerinde doğrulama listesi.
 - **API:** Geliştirmede Swagger arayüzü `/swagger`, OpenAPI belgesi `/openapi/v1.json` adresindedir.
 - **QR afiş:** Yönetici panelinden yazdırılabilir A4 duyuru afişi (`/yonetici/afis`) açılır.
 
@@ -119,8 +121,8 @@ npm run dev        # http://localhost:5173  (/api istekleri https://localhost:72
 ### 3. Testler
 
 ```powershell
-cd backend;  dotnet test     # 132 test: kurallar, durum geçişleri, teslim akışı, kampüs güvenliği, bildir/engelle, ilan kapatma, askıya alma, hesap silme, 60 gün, EXIF, kilitleme, şifre sıfırlama, API
-cd frontend; npm test        # 22 test: biçim yardımcıları, erişim yönlendirmesi, kayıt / şifre sıfırlama / hesap silme formları
+cd backend;  dotnet test     # 139 test: kurallar, durum geçişleri, teslim akışı, kampüs güvenliği, bildir/engelle, ilan kapatma, askıya alma, hesap silme, 60 gün, EXIF, kilitleme, şifre sıfırlama, renk/marka, API
+cd frontend; npm test        # 24 test: biçim yardımcıları, erişim yönlendirmesi, kayıt / şifre sıfırlama / hesap silme / ilan formları
 ```
 
 Arka uç testleri bellek içi SQLite, sahte saat (`FakeTimeProvider`) ve sahte e-posta göndericiyle çalışır. Kullanılan tüm veriler uydurmadır.

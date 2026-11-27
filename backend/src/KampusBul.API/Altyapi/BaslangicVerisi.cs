@@ -108,24 +108,24 @@ public static class BaslangicVerisi
 
         await esya.OlusturAsync(ayse.Id, new EsyaOlusturDto
         {
-            Tur = EsyaTuru.Kayip, Baslik = "Siyah deri cüzdan", KategoriId = 2, KonumId = 5, OlayTarihi = bugun.AddDays(-1),
+            Tur = EsyaTuru.Kayip, Baslik = "Siyah deri cüzdan", Renk = "Siyah", KategoriId = 2, KonumId = 5, OlayTarihi = bugun.AddDays(-1),
             Aciklama = "Öğle arası kantinde masada unutmuş olabilirim. İçinde öğrenci kartım var."
         }, []);
         await esya.OlusturAsync(mehmet.Id, new EsyaOlusturDto
         {
-            Tur = EsyaTuru.Bulunan, Baslik = "Kantinde siyah cüzdan bulundu", KategoriId = 2, KonumId = 5, OlayTarihi = bugun,
+            Tur = EsyaTuru.Bulunan, Baslik = "Kantinde siyah cüzdan bulundu", Renk = "Siyah", KategoriId = 2, KonumId = 5, OlayTarihi = bugun,
             Aciklama = "Kantin girişine yakın masada buldum. Sahibi tarif ederse teslim ederim.",
             GizliAyrinti = "Cüzdanın iç cebinde bir sinema bileti var."
         }, [OrnekFotograf(new SKColor(40, 40, 40))]);
         await esya.OlusturAsync(zeynep.Id, new EsyaOlusturDto
         {
-            Tur = EsyaTuru.Bulunan, Baslik = "Mavi şemsiye", KategoriId = 6, KonumId = 3, OlayTarihi = bugun.AddDays(-2),
-            Aciklama = "Amfi çıkışında, sıraların yanında bulundu.",
+            Tur = EsyaTuru.Bulunan, Baslik = "Mavi şemsiye", Renk = "Mavi", KategoriId = 6, KonumId = 2, OlayTarihi = bugun.AddDays(-2),
+            Aciklama = "Derslik çıkışında, sıraların yanında bulundu.",
             GizliAyrinti = "Sapında küçük bir isim etiketi var."
         }, [OrnekFotograf(new SKColor(30, 90, 200))]);
         await esya.OlusturAsync(ayse.Id, new EsyaOlusturDto
         {
-            Tur = EsyaTuru.Kayip, Baslik = "Kablosuz kulaklık kutusu", KategoriId = 7, KonumId = 4, OlayTarihi = bugun.AddDays(-3),
+            Tur = EsyaTuru.Kayip, Baslik = "Kablosuz kulaklık kutusu", Renk = "Beyaz", Marka = "Örnek Marka", KategoriId = 7, KonumId = 4, OlayTarihi = bugun.AddDays(-3),
             Aciklama = "Beyaz şarj kutusu, laboratuvar derslerinden sonra kayboldu."
         }, []);
 

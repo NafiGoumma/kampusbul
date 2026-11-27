@@ -75,6 +75,8 @@ public class KampusBulDbContext : IdentityDbContext<Kullanici, IdentityRole<int>
             b.ToTable("Esyalar");
             b.Property(e => e.Baslik).HasMaxLength(100).IsRequired();
             b.Property(e => e.Aciklama).HasMaxLength(1000).IsRequired();
+            b.Property(e => e.Renk).HasMaxLength(30);
+            b.Property(e => e.Marka).HasMaxLength(50);
             b.Property(e => e.GizliAyrinti).HasMaxLength(500);
             b.Property(e => e.KaldirmaNedeni).HasMaxLength(300);
             b.Property(e => e.KapatmaNedeni).HasMaxLength(200);

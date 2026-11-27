@@ -192,6 +192,8 @@ public sealed class HesapServisi : IHesapServisi
                 }
                 i.Baslik = SilinmisIlanBasligi;
                 i.Aciklama = string.Empty;
+                i.Renk = null;
+                i.Marka = null;
                 i.GizliAyrinti = null;
                 foreach (var f in i.Fotograflar.ToList())
                 {

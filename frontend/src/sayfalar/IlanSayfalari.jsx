@@ -169,7 +169,7 @@ export function IlanListesiSayfasi() {
 export function IlanVerSayfasi() {
   const { kategoriler, konumlar } = useSozluk();
   const git = useNavigate();
-  const [f, setF] = useState({ tur: 'Kayip', baslik: '', aciklama: '', kategoriId: '', konumId: '', olayTarihi: bugunIso(), gizliAyrinti: '' });
+  const [f, setF] = useState({ tur: 'Kayip', baslik: '', aciklama: '', renk: '', marka: '', kategoriId: '', konumId: '', olayTarihi: bugunIso(), gizliAyrinti: '' });
   const [dosyalar, setDosyalar] = useState([]);
   const [dosyaHatasi, setDosyaHatasi] = useState('');
   const [denendi, setDenendi] = useState(false);
@@ -220,6 +220,8 @@ export function IlanVerSayfasi() {
     fd.append('Tur', f.tur);
     fd.append('Baslik', f.baslik.trim());
     fd.append('Aciklama', f.aciklama.trim());
+    if (f.renk.trim()) fd.append('Renk', f.renk.trim());
+    if (f.marka.trim()) fd.append('Marka', f.marka.trim());
     fd.append('KategoriId', f.kategoriId);
     fd.append('KonumId', f.konumId);
     fd.append('OlayTarihi', f.olayTarihi);
@@ -270,6 +272,20 @@ export function IlanVerSayfasi() {
             <textarea id="aciklama" rows={4} className={alanSinifi('aciklama')} value={f.aciklama} onChange={degistir('aciklama')} maxLength={1000} {...aria('aciklama')} />
             <div className="form-text">Telefon numarası yazmayın; yazılırsa otomatik gizlenir. {f.aciklama.length}/1000</div>
             {hataNotu('aciklama')}
+          </div>
+
+          <div className="row">
+            <div className="col-md-6 mb-3">
+              <label htmlFor="renk" className="form-label">Renk <span className="text-body-secondary fw-normal">(isteğe bağlı)</span></label>
+              <input id="renk" className="form-control" value={f.renk} onChange={degistir('renk')} maxLength={30} placeholder="ör. Siyah" aria-describedby="renk-marka-not" />
+            </div>
+            <div className="col-md-6 mb-3">
+              <label htmlFor="marka" className="form-label">Marka / model <span className="text-body-secondary fw-normal">(isteğe bağlı)</span></label>
+              <input id="marka" className="form-control" value={f.marka} onChange={degistir('marka')} maxLength={50} placeholder="ör. Casio" aria-describedby="renk-marka-not" />
+            </div>
+            <div id="renk-marka-not" className="col-12 form-text mt-n2 mb-3">
+              Bu alanlar ilanda herkese görünür.{bulunan && ' Sahibini doğrulamak için saklamak istediğiniz ayrıntıyı buraya değil, aşağıdaki gizli alana yazın.'}
+            </div>
           </div>
 
           <div className="row">
@@ -565,6 +581,8 @@ export function IlanDetaySayfasi() {
           <dl className="row mb-3">
             <dt className="col-5 col-sm-4">Kategori</dt><dd className="col-7 col-sm-8">{ilan.kategoriAd}</dd>
             <dt className="col-5 col-sm-4">Konum</dt><dd className="col-7 col-sm-8">{ilan.konumAd}</dd>
+            {ilan.renk && <><dt className="col-5 col-sm-4">Renk</dt><dd className="col-7 col-sm-8">{ilan.renk}</dd></>}
+            {ilan.marka && <><dt className="col-5 col-sm-4">Marka / model</dt><dd className="col-7 col-sm-8">{ilan.marka}</dd></>}
             <dt className="col-5 col-sm-4">{ilan.tur === 'Kayip' ? 'Kaybolduğu gün' : 'Bulunduğu gün'}</dt>
             <dd className="col-7 col-sm-8">{gunBicimle(ilan.olayTarihi)}</dd>
             <dt className="col-5 col-sm-4">İlan tarihi</dt><dd className="col-7 col-sm-8">{zamanBicimle(ilan.olusturmaTarihi)}</dd>
