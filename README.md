@@ -235,4 +235,4 @@ Gizli değerler **koda ve appsettings dosyalarına yazılmaz**. Ortam değişken
 - **Konum listesi:** Seed'deki konum listesi pilot alan için **örnektir** (`TohumVerisi.cs`). Gerçek bina ve alan adlarıyla güncelleyip yeni bir migration üretin.
 - **KVKK metni:** `/kvkk` sayfasındaki aydınlatma metni bir **şablondur**; ekip ve danışman gözden geçirmeden yayına alınmamalıdır.
 - **Oturum saklama:** JWT tarayıcıda `localStorage`'da tutulur ve 2 saat geçerlidir. XSS riskine karşı CSP uygulanır.
-- **Lisans:** Kodu açık kaynak yayımlarken ekip bir lisans seçmelidir (ör. MIT).
+- **Lisans:** MIT (bkz. [LICENSE](LICENSE)).
