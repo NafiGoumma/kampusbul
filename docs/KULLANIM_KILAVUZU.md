@@ -17,7 +17,7 @@ Ekran görüntüleri uydurma test verisiyle alınmıştır.
 
 1. **Kayıt ol** sayfasında öğrenci numaranı, adını, soyadını ve **@ogr.selcuk.edu.tr** uzantılı e-postanı gir.
 2. KVKK aydınlatma metnini okuyup onay kutusunu işaretle. Telefon numaran istenmez.
-3. Öğrenci e-postana gelen bağlantıya tıklayarak hesabını etkinleştir. E-posta gelmediyse gereksiz klasörüne bak. Gerekirse giriş sayfasından doğrulama e-postasını yeniden iste.
+3. Öğrenci e-postana gelen bağlantıya tıklayarak hesabını etkinleştir. E-posta gelmediyse **İstenmeyen Posta** klasörüne bak ve e-postayı açıp "İstenmeyen Posta Değil" de; sonraki bildirimler gelen kutusuna düşer. Gerekirse giriş sayfasından doğrulama e-postasını yeniden iste.
 4. **Şifremi unuttum** bağlantısıyla e-postana tek kullanımlık bir sıfırlama bağlantısı alabilirsin.
 
 Art arda 5 hatalı girişte hesabın güvenlik için 15 dakika kilitlenir.

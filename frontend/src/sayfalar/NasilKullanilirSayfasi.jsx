@@ -29,7 +29,7 @@ export default function NasilKullanilirSayfasi() {
         <ol>
           <li><Link to="/kayit">Kayıt sayfasında</Link> öğrenci numaranı, adını ve <strong>@ogr.selcuk.edu.tr</strong> uzantılı e-postanı gir.</li>
           <li>KVKK aydınlatma metnini okuyup onayla. Telefon numaran istenmez.</li>
-          <li>Öğrenci e-postana gelen bağlantıya tıklayarak hesabını etkinleştir (gelmediyse gereksiz klasörüne bak).</li>
+          <li>Öğrenci e-postana gelen bağlantıya tıklayarak hesabını etkinleştir (gelmediyse <strong>İstenmeyen Posta</strong> klasörüne bak ve “İstenmeyen Posta Değil” de).</li>
         </ol>
       </Bolum>
 

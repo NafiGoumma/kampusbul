@@ -137,7 +137,7 @@ export function KayitSayfasi() {
         <div className="col-12 col-md-8 col-lg-6">
           <SayfaBasligi>Kaydınız alındı</SayfaBasligi>
           <div className="alert alert-success" role="status" tabIndex={-1} ref={tamamRef}>{tamam}</div>
-          <p>E-posta gelmediyse gereksiz (spam) klasörünü kontrol edin. Doğruladıktan sonra <Link to="/giris">giriş yapabilirsiniz</Link>.</p>
+          <p>E-posta birkaç dakika içinde gelmezse <strong>İstenmeyen Posta</strong> (gereksiz/spam) klasörünü kontrol edin; oradaysa e-postayı açıp <strong>“İstenmeyen Posta Değil”</strong> deyin ki sonraki bildirimler gelen kutusuna düşsün. Doğruladıktan sonra <Link to="/giris">giriş yapabilirsiniz</Link>.</p>
         </div>
       </div>
     );

@@ -19,6 +19,22 @@ Bu kılavuz uygulamayı **tek bir Azure App Service** (API + ön yüz) ve **Azur
 
 Pilot bitince kaynak grubunu silerek maliyeti sıfırlayın (son bölüme bakın).
 
+### Bu projedeki kurulum (27 Kasım 2026)
+
+| | |
+|---|---|
+| Adres | https://kampusbul.azurewebsites.net |
+| Kaynak grubu | `kampusbul-rg` |
+| Bölge | Austria East (`austriaeast`) |
+| Veritabanı | Azure SQL **Basic** (5 DTU, 2 GB), ~5 $/ay |
+| Uygulama | Linux **B1**, .NET 10, ~13 $/ay |
+
+Notlar:
+- **Bölge:** Azure for Students aboneliği yalnızca beş bölgeye izin veriyordu (Germany West Central, Poland Central, Austria East, Switzerland North, Denmark East). Germany West Central, Poland Central ve Switzerland North o tarihte yeni SQL sunucusu kabul etmiyordu.
+- **Veritabanı:** Ücretsiz SQL teklifi (`--use-free-limit`) Austria East ve Denmark East'te verilmiyordu, bu yüzden Basic katmanı seçildi.
+- **Sunucusuz SQL kullanılmadı:** Uygulamanın arka plan görevleri veritabanına sık eriştiği için sunucusuz veritabanı hiç duraklamaz ve Basic'ten pahalıya gelir.
+- **Basic katmanı komutu:** `az sql db create ... --edition Basic --capacity 5 --max-size 2GB --backup-storage-redundancy Local`
+
 ## 0. Hazırlık
 
 ```powershell
