@@ -37,6 +37,8 @@ Kayıp / Bulundu Kaydı → Eşleşme Bulundu → Sahiplik Doğrulandı → Tesl
 - [Azure'da yayın](docs/AZURE_YAYIN.md): App Service + Azure SQL ile adım adım kurulum.
 - [Veritabanı (ER diyagramı)](docs/VERITABANI.md): 9 tablo, ilişkiler ve alan notları.
 - [Konum listesi](docs/KONUMLAR.md): pilot alan konumları, kaynakları ve yerinde doğrulama listesi.
+- [Ekran tasarımları](docs/EKRAN_TASARIMLARI.md): uygulamanın bütün ekranları (Figma taslağı yerine).
+- [Güvenlik testi raporu](docs/GUVENLIK_TESTI.md): bağımlılık taraması, 48 saldırı senaryosu ve OWASP ZAP sonuçları.
 - **API:** Geliştirmede Swagger arayüzü `/swagger`, OpenAPI belgesi `/openapi/v1.json` adresindedir.
 - **QR afiş:** Yönetici panelinden yazdırılabilir A4 duyuru afişi (`/yonetici/afis`) açılır.
 

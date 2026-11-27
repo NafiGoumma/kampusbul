@@ -52,8 +52,9 @@ public sealed class HataYoneticisi : IExceptionHandler
 public sealed class GuvenlikBasliklariMiddleware
 {
     public const string ApiCsp = "default-src 'none'; img-src 'self'; frame-ancestors 'none'";
+    // style-src'de 'unsafe-inline' yok: React ve Chart.js stilleri betikle (CSSOM) verir, bu CSP'den etkilenmez.
     public const string OnYuzCsp =
-        "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; " +
+        "default-src 'self'; img-src 'self' blob: data:; style-src 'self'; script-src 'self'; " +
         "connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
 
     private readonly RequestDelegate _sonraki;
@@ -68,6 +69,13 @@ public sealed class GuvenlikBasliklariMiddleware
         h["Referrer-Policy"] = "no-referrer";
         h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
         var yol = ctx.Request.Path;
+        if (!yol.StartsWithSegments("/swagger"))
+        {
+            // Spectre türü yan kanal saldırılarına karşı sayfayı başka kökenlerden yalıt (güvenlik taraması bulgusu).
+            h["Cross-Origin-Opener-Policy"] = "same-origin";
+            h["Cross-Origin-Resource-Policy"] = "same-origin";
+            h["Cross-Origin-Embedder-Policy"] = "require-corp";
+        }
         if (yol.StartsWithSegments("/api") || yol.StartsWithSegments("/openapi") || yol.StartsWithSegments("/saglik"))
             h["Content-Security-Policy"] = ApiCsp;
         else if (!yol.StartsWithSegments("/swagger"))

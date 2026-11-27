@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using KampusBul.API.Altyapi;
 using KampusBul.Business.Altyapi;
 using KampusBul.Business.ArkaPlan;
 using KampusBul.DataAccess;
@@ -284,5 +285,16 @@ public class ApiTestleri : IClassFixture<KampusBulApiFabrikasi>
         var y = await Istemci("10.0.0.5").GetAsync("/saglik");
         Assert.Equal("nosniff", y.Headers.GetValues("X-Content-Type-Options").Single());
         Assert.Equal("DENY", y.Headers.GetValues("X-Frame-Options").Single());
+        Assert.Equal("same-origin", y.Headers.GetValues("Cross-Origin-Opener-Policy").Single());
+        Assert.Equal("same-origin", y.Headers.GetValues("Cross-Origin-Resource-Policy").Single());
+        Assert.Equal("require-corp", y.Headers.GetValues("Cross-Origin-Embedder-Policy").Single());
+    }
+
+    [Fact]
+    public void OnYuzCsp_SatirIciBetikVeStileIzinVermez()
+    {
+        Assert.DoesNotContain("unsafe-inline", GuvenlikBasliklariMiddleware.OnYuzCsp);
+        Assert.DoesNotContain("unsafe-eval", GuvenlikBasliklariMiddleware.OnYuzCsp);
+        Assert.Contains("frame-ancestors 'none'", GuvenlikBasliklariMiddleware.OnYuzCsp);
     }
 }

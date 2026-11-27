@@ -17,6 +17,9 @@ var config = builder.Configuration;
 var gelistirme = builder.Environment.IsDevelopment();
 var baslangicLog = LoggerFactory.Create(l => l.AddConsole()).CreateLogger("Baslangic");
 
+// Yanıtlarda sunucu yazılımını ("Server: Kestrel") açık etme (güvenlik taraması bulgusu).
+builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);
+
 // ---------------------------------------------------------------- Veri ve iş katmanı
 var baglanti = config.GetConnectionString("Varsayilan");
 if (string.IsNullOrWhiteSpace(baglanti))
