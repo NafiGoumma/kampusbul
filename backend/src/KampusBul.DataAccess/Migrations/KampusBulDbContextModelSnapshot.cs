@@ -164,8 +164,14 @@ namespace KampusBul.DataAccess.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<double?>("Boylam")
+                        .HasColumnType("float");
+
                     b.Property<byte>("Durum")
                         .HasColumnType("tinyint");
+
+                    b.Property<double?>("Enlem")
+                        .HasColumnType("float");
 
                     b.Property<string>("GizliAyrinti")
                         .HasMaxLength(500)

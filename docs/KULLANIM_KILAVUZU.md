@@ -30,7 +30,7 @@ Ana sayfada etkin ilanlar listelenir. Anahtar kelime, tür (kayıp/bulunan), kat
 
 ### 3. Eşyamı kaybettim
 
-1. **İlan ver → Eşyamı kaybettim**: kategoriyi, kaybettiğin yeri ve günü seç; kısa bir açıklama yaz. İstersen **renk** ve **marka/model** de ekle; aramada bunlar da taranır. Fotoğraf isteğe bağlıdır.
+1. **İlan ver → Eşyamı kaybettim**: kategoriyi, kaybettiğin yeri ve günü seç; kısa bir açıklama yaz. İstersen **renk** ve **marka/model** de ekle; aramada bunlar da taranır. Fotoğraf isteğe bağlıdır. İstersen konumu haritada da işaretleyebilir ya da **Bulunduğum konumu kullan** ile tarayıcı konumunu ekleyebilirsin (isteğe bağlı; harita OpenStreetMap'tendir, hesap gerektirmez ve eşleştirmeyi etkilemez, yalnızca ilanı daha net gösterir).
 2. Aynı kategori ve konumda, en fazla ±3 gün farkla bir **bulunan eşya** kaydedilirse sana site içi bildirim ve e-posta gelir.
 3. **Eşleşmeler** sayfasında eşleşmeyi aç ve **Bu benim** de. Eşyanı yalnızca sahibinin bilebileceği bir ayrıntıyla tarif et.
    Listede gördüğün bulunan bir ilanın sayfasından da doğrudan "Bu benim" diyebilirsin.
@@ -40,7 +40,7 @@ Bir eşya için en fazla 2 talebin reddedilebilir. Bu sınır, tahmin yoluyla sa
 
 ### 4. Bir eşya buldum
 
-1. **İlan ver → Bir eşya buldum**: en az bir **fotoğraf** ekle (zorunlu). Fotoğrafta kart numarası, kimlik bilgisi ya da yüz varsa kapat. Fotoğrafın konum (EXIF) bilgisi sunucuda otomatik silinir.
+1. **İlan ver → Bir eşya buldum**: en az bir **fotoğraf** ekle (zorunlu). Fotoğrafta kart numarası, kimlik bilgisi ya da yüz varsa kapat. Fotoğrafın konum (EXIF) bilgisi sunucuda otomatik silinir. Bulduğun yeri haritada işaretlersen ilan daha kolay bulunur.
 2. **Gizli ayırt edici bilgi** alanına ilanda görünmeyen bir ayrıntı yaz. Bu bilgiyi yalnızca sen görürsün. Renk ve marka/model alanları ise herkese görünür; doğrulama için sakladığın ayrıntıyı oraya yazma.
 3. Biri "Bu benim" dediğinde tarifi, kaydettiğin gizli ayrıntıyla karşılaştır. Uyuşuyorsa **Onayla**, uyuşmuyorsa **Reddet**.
 

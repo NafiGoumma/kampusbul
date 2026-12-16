@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { kimlikApi } from '../api/hizmetler';
 import { useOturum } from '../baglam/OturumBaglami';
-import { SayfaBasligi, Uyari } from '../bilesenler/Ortak';
+import { SayfaBasligi, SifreAlani, Uyari } from '../bilesenler/Ortak';
 import { hataMetni, IZINLI_ALAN_ADI, ogrenciEpostasiMi, sifreHatalari } from '../yardimcilar/bicim';
 
 export function GirisSayfasi() {
@@ -62,8 +62,7 @@ export function GirisSayfasi() {
           </div>
           <div className="mb-3">
             <label htmlFor="sifre" className="form-label">Şifre</label>
-            <input id="sifre" type="password" className="form-control" autoComplete="current-password" required
-              value={sifre} onChange={(e) => setSifre(e.target.value)} />
+            <SifreAlani id="sifre" otomatikTamamlama="current-password" required value={sifre} onChange={(e) => setSifre(e.target.value)} />
           </div>
           <button type="submit" className="btn btn-primary w-100" disabled={gonderiliyor || !eposta || !sifre}>
             {gonderiliyor ? 'Giriş yapılıyor…' : 'Giriş yap'}
@@ -165,9 +164,15 @@ export function KayitSayfasi() {
             <div className="col-sm-6">{Alan({ id: 'soyad', etiket: 'Soyad', autoComplete: 'family-name' })}</div>
           </div>
           {Alan({ id: 'eposta', etiket: 'Öğrenci e-postası', tip: 'email', autoComplete: 'email', placeholder: `ogrencino@${IZINLI_ALAN_ADI}` })}
-          {Alan({ id: 'sifre', etiket: 'Şifre', tip: 'password', autoComplete: 'new-password' })}
-          <p className="form-text mt-n2 mb-3">En az 8 karakter; büyük harf, küçük harf ve rakam içermeli.</p>
-          {Alan({ id: 'sifreTekrar', etiket: 'Şifre (tekrar)', tip: 'password', autoComplete: 'new-password' })}
+          <div className="mb-3">
+            <label htmlFor="sifre" className="form-label">Şifre</label>
+            <SifreAlani id="sifre" value={f.sifre} onChange={degistir('sifre')} hata={goster('sifre') ? hatalar.sifre : ''}
+              yardimMetni="En az 8 karakter; büyük harf, küçük harf ve rakam içermeli." />
+          </div>
+          <div className="mb-3">
+            <label htmlFor="sifreTekrar" className="form-label">Şifre (tekrar)</label>
+            <SifreAlani id="sifreTekrar" value={f.sifreTekrar} onChange={degistir('sifreTekrar')} hata={goster('sifreTekrar') ? hatalar.sifreTekrar : ''} />
+          </div>
 
           <p className="small mb-2">
             Telefon numaranız istenmez ve kaydedilmez. Taraflar yalnızca site içi mesajlaşmayla iletişim kurar.
@@ -304,17 +309,10 @@ export function SifreSifirlaSayfasi() {
         ) : !bozuk && (
           <form onSubmit={gonder} noValidate className="card card-body">
             <label htmlFor="yeniSifre" className="form-label">Yeni şifre</label>
-            <input id="yeniSifre" type="password" className={`form-control ${denendi && sifreHatasi ? 'is-invalid' : ''}`} autoComplete="new-password"
-              value={sifre} onChange={(e) => setSifre(e.target.value)} aria-invalid={denendi && !!sifreHatasi}
-              aria-describedby={denendi && sifreHatasi ? 'yeniSifre-hata' : 'yeniSifre-ipucu'} />
-            {denendi && sifreHatasi
-              ? <div id="yeniSifre-hata" className="invalid-feedback">{sifreHatasi}</div>
-              : <div id="yeniSifre-ipucu" className="form-text">En az 8 karakter; büyük harf, küçük harf ve rakam içermeli.</div>}
+            <SifreAlani id="yeniSifre" value={sifre} onChange={(e) => setSifre(e.target.value)}
+              hata={denendi ? sifreHatasi : ''} yardimMetni="En az 8 karakter; büyük harf, küçük harf ve rakam içermeli." />
             <label htmlFor="yeniSifreTekrar" className="form-label mt-3">Yeni şifre (tekrar)</label>
-            <input id="yeniSifreTekrar" type="password" className={`form-control ${denendi && tekrarHatasi ? 'is-invalid' : ''}`} autoComplete="new-password"
-              value={tekrar} onChange={(e) => setTekrar(e.target.value)} aria-invalid={denendi && !!tekrarHatasi}
-              aria-describedby={denendi && tekrarHatasi ? 'yeniSifreTekrar-hata' : undefined} />
-            {denendi && tekrarHatasi && <div id="yeniSifreTekrar-hata" className="invalid-feedback">{tekrarHatasi}</div>}
+            <SifreAlani id="yeniSifreTekrar" value={tekrar} onChange={(e) => setTekrar(e.target.value)} hata={denendi ? tekrarHatasi : ''} />
             <button type="submit" className="btn btn-primary w-100 mt-3" disabled={gonderiliyor}>
               {gonderiliyor ? 'Kaydediliyor…' : 'Şifreyi değiştir'}
             </button>

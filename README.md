@@ -20,7 +20,7 @@ Kayıp / Bulundu Kaydı → Eşleşme Bulundu → Sahiplik Doğrulandı → Tesl
 
 | Adım | Sistemde nasıl çalışır |
 |---|---|
-| Kayıt | Kaybeden ilan verir (fotoğraf isteğe bağlı). Bulan kişi **fotoğrafla** (zorunlu) "Bulunan Eşya" kaydı açar ve ilanda görünmeyen **gizli ayırt edici bilgi** girer. |
+| Kayıt | Kaybeden ilan verir (fotoğraf isteğe bağlı). Bulan kişi **fotoğrafla** (zorunlu) "Bulunan Eşya" kaydı açar ve ilanda görünmeyen **gizli ayırt edici bilgi** girer. Her iki durumda da konum, sabit listeden seçilir; isteğe bağlı olarak **haritada da işaretlenebilir** (OpenStreetMap, hesap/API anahtarı gerekmez; yalnızca gösterim içindir, eşleştirmeyi etkilemez). |
 | Eşleştirme | **Aynı kategori + aynı konum + olay tarihleri arasında en fazla ±3 gün.** Kaybedene site içi bildirim ve e-posta gider. |
 | Doğrulama | Kaybeden "Bu benim" diyerek eşyayı tarif eder. Bulan kişi tarifi kendi girdiği gizli ayrıntıyla karşılaştırıp onaylar ya da reddeder. Bir eşya için en fazla 2 talep reddedilebilir (tahmin denemesine karşı). |
 | Teslim | Taraflar telefon numarası paylaşmadan site içi mesajlaşır. Kaybeden **tek kullanımlık teslim kodunu** oluşturur ve buluşmada söyler. Bulan kişi kartta adı kontrol edip kodu girer, teslim kayda geçer. |
@@ -45,7 +45,7 @@ Kayıp / Bulundu Kaydı → Eşleşme Bulundu → Sahiplik Doğrulandı → Tesl
 ## Mimari
 
 ```
-frontend/  React 19 + Vite · React Router · Axios · Bootstrap 5 · Chart.js
+frontend/  React 19 + Vite · React Router · Axios · Bootstrap 5 · Chart.js · Leaflet (OpenStreetMap)
    │  HTTPS + JWT (Authorization: Bearer)
    ▼
 backend/   ASP.NET Core Web API (.NET 10 LTS, C#) · OpenAPI + Swagger UI

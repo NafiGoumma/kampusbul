@@ -108,6 +108,71 @@ export function KorumaliRota({ children, yonetici = false }) {
   return children;
 }
 
+/**
+ * Şifre alanı: "Göster/Gizle" düğmesiyle. Hata iletisi ve yardım metni bu bileşenin içinde,
+ * input-group'un hemen altında gösterilir (Bootstrap'ın .is-invalid ~ .invalid-feedback kuralı
+ * input-group içinde çalışmadığı için burada açıkça d-block kullanılır).
+ */
+export function SifreAlani({ id, value, onChange, hata, yardimMetni, otomatikTamamlama = 'new-password', ...rest }) {
+  const [goster, setGoster] = useState(false);
+  const aciklamaId = hata ? `${id}-hata` : yardimMetni ? `${id}-ipucu` : undefined;
+  return (
+    <>
+      <div className="input-group">
+        <input
+          id={id} type={goster ? 'text' : 'password'} className={`form-control ${hata ? 'is-invalid' : ''}`}
+          autoComplete={otomatikTamamlama} value={value} onChange={onChange}
+          aria-invalid={!!hata} aria-describedby={aciklamaId} {...rest}
+        />
+        <button
+          type="button" className="btn btn-outline-secondary" onClick={() => setGoster((g) => !g)}
+          aria-label={goster ? 'Şifreyi gizle' : 'Şifreyi göster'} aria-pressed={goster}
+        >
+          {goster ? 'Gizle' : 'Göster'}
+        </button>
+      </div>
+      {hata
+        ? <div id={`${id}-hata`} className="invalid-feedback d-block">{hata}</div>
+        : yardimMetni ? <div id={`${id}-ipucu`} className="form-text">{yardimMetni}</div> : null}
+    </>
+  );
+}
+
+/**
+ * Fotoğrafı tam ekran büyütür (lightbox). Esc ile ya da arka plana tıklayarak kapanır.
+ * Açıldığında odak kapat düğmesine taşınır; kapanınca sayfa kaymaz (body scroll kilidi).
+ */
+export function BuyukGorselKatmani({ children, baslik, onKapat }) {
+  const kapatRef = useRef(null);
+  useEffect(() => {
+    kapatRef.current?.focus();
+    const onKey = (e) => { if (e.key === 'Escape') onKapat(); };
+    document.addEventListener('keydown', onKey);
+    const oncekiOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = oncekiOverflow; };
+  }, [onKapat]);
+
+  return (
+    <div
+      className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
+      style={{ background: 'rgba(0,0,0,.85)', zIndex: 1080 }}
+      role="dialog" aria-modal="true" aria-label={baslik || 'Büyütülmüş fotoğraf'}
+      onClick={onKapat}
+    >
+      <button
+        ref={kapatRef} type="button" className="btn btn-light position-fixed top-0 end-0 m-3"
+        style={{ zIndex: 1081 }} onClick={onKapat} aria-label="Fotoğrafı kapat"
+      >
+        Kapat ✕
+      </button>
+      <div onClick={(e) => e.stopPropagation()} style={{ maxWidth: '95vw', maxHeight: '90vh' }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 /** Tarayıcı confirm() yerine erişilebilir, satır içi onay. */
 export function OnayliDugme({ children, onayMetni, onOnay, className = 'btn btn-outline-danger', disabled }) {
   const [soruyor, setSoruyor] = useState(false);
