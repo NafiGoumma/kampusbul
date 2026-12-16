@@ -308,17 +308,31 @@ function Hesaplar({ dolgu }) {
 export default function YoneticiSayfasi() {
   const [sekme, setSekme] = useState('istatistik');
   const [askiDolgu, setAskiDolgu] = useState('');
+  const [bekleyenSayisi, setBekleyenSayisi] = useState(null);
   const askiyaAlmayaGit = (no) => { setAskiDolgu(no); setSekme('hesaplar'); };
-  const sekmeler = [['istatistik', 'İstatistikler'], ['denetim', 'İlan denetimi'], ['kullanici', 'Kullanıcı bildirimleri'], ['hesaplar', 'Hesaplar']];
+
+  useEffect(() => {
+    yoneticiApi.istatistikler().then((ist) => setBekleyenSayisi(ist.incelemeBekleyenIlan)).catch(() => {});
+  }, [sekme]); // ilan onaylandıkça/kaldırılınca sayı sekmeler arasında güncel kalsın.
+
+  const sekmeler = [
+    ['istatistik', 'İstatistikler', null],
+    ['denetim', 'İlan denetimi', bekleyenSayisi],
+    ['kullanici', 'Kullanıcı bildirimleri', null],
+    ['hesaplar', 'Hesaplar', null]
+  ];
 
   return (
     <>
       <SayfaBasligi alt="Etki ölçütleri ve uygunsuz ilan incelemesi.">Yönetici paneli</SayfaBasligi>
       <p className="small"><Link to="/yonetici/afis">QR kodlu duyuru afişini yazdır</Link></p>
       <div className="nav nav-tabs mb-3" role="tablist">
-        {sekmeler.map(([k, ad]) => (
+        {sekmeler.map(([k, ad, sayi]) => (
           <button key={k} id={`sekme-${k}`} type="button" role="tab" className={`nav-link ${sekme === k ? 'active' : ''}`}
-            aria-selected={sekme === k} aria-controls={`panel-${k}`} onClick={() => setSekme(k)}>{ad}</button>
+            aria-selected={sekme === k} aria-controls={`panel-${k}`} onClick={() => setSekme(k)}>
+            {ad}
+            {!!sayi && <span className="badge rounded-pill text-bg-warning ms-1">{sayi}</span>}
+          </button>
         ))}
       </div>
       <div id={`panel-${sekme}`} role="tabpanel" aria-labelledby={`sekme-${sekme}`}>

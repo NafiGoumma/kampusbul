@@ -35,6 +35,8 @@ public record EsyaDetayDto(
     string KategoriAd,
     int KonumId,
     string KonumAd,
+    double? Enlem,
+    double? Boylam,
     DateOnly OlayTarihi,
     EsyaDurumu Durum,
     string DurumEtiketi,
@@ -89,6 +91,14 @@ public class EsyaOlusturDto
 
     [Range(1, int.MaxValue, ErrorMessage = "Konum seçiniz.")]
     public int KonumId { get; set; }
+
+    /// <summary>İsteğe bağlı: haritada işaretlenen hassas konum. Yalnızca gösterim için; eşleştirmeyi etkilemez.</summary>
+    [Range(-90, 90, ErrorMessage = "Geçersiz enlem.")]
+    public double? Enlem { get; set; }
+
+    /// <summary>İsteğe bağlı: haritada işaretlenen hassas konum. Yalnızca gösterim için; eşleştirmeyi etkilemez.</summary>
+    [Range(-180, 180, ErrorMessage = "Geçersiz boylam.")]
+    public double? Boylam { get; set; }
 
     [Required(ErrorMessage = "Tarih zorunludur.")]
     public DateOnly OlayTarihi { get; set; }

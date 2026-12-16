@@ -86,6 +86,11 @@ public sealed class EsyaServisi : IEsyaServisi
         foreach (var f in fotograflar)
             islenmis.Add(await _fotografIsleyici.IsleAsync(f.Icerik, f.Uzunluk, ct));
 
+        // Haritadan konum: yalnızca ikisi birden gelirse kaydedilir (tek koordinat anlamsızdır).
+        var haritaKonumuTam = dto.Enlem.HasValue && dto.Boylam.HasValue;
+        double? enlem = haritaKonumuTam ? dto.Enlem : null;
+        double? boylam = haritaKonumuTam ? dto.Boylam : null;
+
         var simdi = _saat.GetUtcNow().UtcDateTime;
         var esya = new Esya
         {
@@ -96,6 +101,8 @@ public sealed class EsyaServisi : IEsyaServisi
             Marka = IstegeBagliMetin(dto.Marka),
             KategoriId = dto.KategoriId,
             KonumId = dto.KonumId,
+            Enlem = enlem,
+            Boylam = boylam,
             OlayTarihi = dto.OlayTarihi,
             GizliAyrinti = gizli is null ? null : TelefonMaskeleyici.Maskele(gizli),
             Durum = EsyaDurumu.Acik,
@@ -186,6 +193,7 @@ public sealed class EsyaServisi : IEsyaServisi
             e.Id, e.Tur, e.Baslik, e.Aciklama, e.Renk, e.Marka,
             e.KategoriId, e.Kategori?.Ad ?? string.Empty,
             e.KonumId, e.Konum?.Ad ?? string.Empty,
+            e.Enlem, e.Boylam,
             e.OlayTarihi, e.Durum, Etiketler.Durum(e.Tur, e.Durum),
             e.OlusturmaTarihi, e.OlusturmaTarihi.AddDays(_ayar.GecerlilikGun),
             e.Fotograflar.OrderBy(f => f.Sira).Select(f => f.Id).ToList(),

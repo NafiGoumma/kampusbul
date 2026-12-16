@@ -22,6 +22,15 @@ public class Esya
     public int KonumId { get; set; }
     public Konum? Konum { get; set; }
 
+    /// <summary>
+    /// İsteğe bağlı: ilan sahibinin haritada işaretlediği hassas konum (enlem).
+    /// Eşleştirme kuralı yalnızca <see cref="KonumId"/>'ye bakar; bu alan yalnızca gösterim içindir.
+    /// </summary>
+    public double? Enlem { get; set; }
+
+    /// <summary>İsteğe bağlı: haritada işaretlenen hassas konum (boylam). Bkz. <see cref="Enlem"/>.</summary>
+    public double? Boylam { get; set; }
+
     /// <summary>Eşyanın kaybedildiği ya da bulunduğu gün.</summary>
     public DateOnly OlayTarihi { get; set; }
 
