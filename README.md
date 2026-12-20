@@ -1,5 +1,10 @@
 # KampüsBul – Web Tabanlı Üniversite Kayıp Eşya Sistemi
 
+[![CI](https://github.com/NafiGoumma/kampusbul/actions/workflows/ci.yml/badge.svg)](https://github.com/NafiGoumma/kampusbul/actions/workflows/ci.yml)
+[![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-blue.svg)](LICENSE)
+
+**Canlı sürüm:** https://kampusbul.azurewebsites.net (pilot; kayıt yalnızca `@ogr.selcuk.edu.tr` adresiyle)
+
 > Topluma Hizmet Uygulamaları · T.C. Selçuk Üniversitesi Teknoloji Fakültesi · Bilgisayar Mühendisliği Bölümü
 > Danışman: Prof. Dr. Nurettin Doğan
 >
@@ -39,6 +44,7 @@ Kayıp / Bulundu Kaydı → Eşleşme Bulundu → Sahiplik Doğrulandı → Tesl
 - [Konum listesi](docs/KONUMLAR.md): pilot alan konumları, kaynakları ve yerinde doğrulama listesi.
 - [Ekran tasarımları](docs/EKRAN_TASARIMLARI.md): uygulamanın bütün ekranları (Figma taslağı yerine).
 - [Güvenlik testi raporu](docs/GUVENLIK_TESTI.md): bağımlılık taraması, 48 saldırı senaryosu ve OWASP ZAP sonuçları.
+- [Güvenlik politikası](SECURITY.md): açık bulursanız nasıl bildirirsiniz.
 - **API:** Geliştirmede Swagger arayüzü `/swagger`, OpenAPI belgesi `/openapi/v1.json` adresindedir.
 - **QR afiş:** Yönetici panelinden yazdırılabilir A4 duyuru afişi (`/yonetici/afis`) açılır.
 
@@ -162,7 +168,7 @@ pwsh ./scripts/azure-paket.ps1      # ön yüz + testler + API (linux-x64) → .
 
 Adım adım kurulum (kaynak oluşturma, ayarlar, yükleme, kontrol listesi, proje sonu silme): **[docs/AZURE_YAYIN.md](docs/AZURE_YAYIN.md)**.
 
-Depo GitHub'a yüklenince `.github/workflows/ci.yml` her push'ta testleri çalıştırır. İstenirse Azure'a elle tetiklenen yayın da yapar.
+`.github/workflows/ci.yml` her push'ta ve PR'da şunları yapar: arka uç ve ön yüz testleri, NuGet ve npm güvenlik açığı denetimi (açık varsa derleme kırılır), ön yüz derlemesi ve yayın paketi. Azure'a yayın Actions sekmesinden elle tetiklenir ([AZURE_YAYIN.md, 8. bölüm](docs/AZURE_YAYIN.md#8-github-actions-ile-yayın-isteğe-bağlı)). Dependabot bağımlılıkları haftalık denetler.
 
 ### HTTPS (yayın)
 
