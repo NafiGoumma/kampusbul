@@ -63,6 +63,20 @@ export function zamanBicimle(deger) {
   return tarihSaatBicimi.format(new Date(metin));
 }
 
+/** "19 Kasım 2026" yanında gösterilecek kısa, göreli ifade: "bugün", "dün", "5 gün önce"… */
+export function goreliZaman(gunIso) {
+  if (!gunIso) return '';
+  const [y, a, g] = gunIso.split('-').map(Number);
+  const hedef = new Date(y, a - 1, g);
+  const bugun = new Date();
+  bugun.setHours(0, 0, 0, 0);
+  const farkGun = Math.round((bugun - hedef) / 86_400_000);
+  if (farkGun <= 0) return 'bugün';
+  if (farkGun === 1) return 'dün';
+  if (farkGun < 60) return `${farkGun} gün önce`;
+  return '';
+}
+
 /** Yerel takvime göre bugünün "yyyy-MM-dd" karşılığı (input[type=date] için). */
 export function bugunIso(gunFarki = 0) {
   const d = new Date();

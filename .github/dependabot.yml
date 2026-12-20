@@ -1,0 +1,29 @@
+# Bağımlılık güncellemeleri: güvenlik yamaları ve küçük sürümler için haftalık PR açar.
+# Ana sürüm yükseltmeleri (ör. .NET 11 paketleri, React 20) elle değerlendirilir: net10.0 ile uyumsuz olabilir.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /backend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      dotnet:
+        patterns: ["Microsoft.*", "System.*"]
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

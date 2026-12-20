@@ -4,6 +4,9 @@ Veritabanı, rehberde belirtilen 9 tablodan oluşur. EF Core Code-First ile üre
 
 ![ER diyagramı](gorseller/er-diyagrami.png)
 
+> Görsel, aşağıdaki Mermaid diyagramından üretilir. Şema değişince ikisini birlikte güncelleyin:
+> `npx -p @mermaid-js/mermaid-cli mmdc -i er.mmd -o docs/gorseller/er-diyagrami.png -b white -s 1.4`
+
 ```mermaid
 erDiagram
     Kullanicilar ||--o{ Esyalar : "ilan verir"
@@ -53,6 +56,8 @@ erDiagram
         string Marka "isteğe bağlı"
         int KategoriId FK
         int KonumId FK
+        double Enlem "isteğe bağlı, harita pini"
+        double Boylam "isteğe bağlı, harita pini"
         date OlayTarihi
         int Durum "Açık, Eşleşme Bulundu, Sahiplik Doğrulandı, Teslim Edildi, Süresi Doldu, Kapatıldı"
         string GizliAyrinti "hiçbir listede gösterilmez"
@@ -61,6 +66,7 @@ erDiagram
         int SikayetSayisi
         bool YayindanKaldirildi
         datetime OlusturmaTarihi
+        datetime GuncellemeTarihi "ilan düzenlenince"
     }
     EsyaFotograflari {
         int Id PK
@@ -119,9 +125,9 @@ erDiagram
 | Tablo | Ne tutar | Notlar |
 |---|---|---|
 | Kullanicilar | Öğrenci ve yönetici hesapları | Telefon numarası alanı kullanılmaz. Hesap silinince ad, e-posta ve öğrenci no anonimleştirilir. |
-| Kategoriler | Eşya kategorileri (16 örnek) | Tohum verisi; `Aktif` ile gizlenebilir. |
-| Konumlar | Kampüs konumları (12 örnek) | Tohum verisi örnektir; gerçek liste pilot öncesi girilecek. |
-| Esyalar | Kayıp ve bulunan ilanları | Durum geçişleri yalnızca `DurumMakinesi` üzerinden yapılır. `GizliAyrinti` hiçbir liste/detay DTO'suna girmez. |
+| Kategoriler | Eşya kategorileri (16 adet) | Tohum verisi; `Aktif` ile gizlenebilir. |
+| Konumlar | Kampüs konumları (15 adet) | Pilot alanın gerçek listesi (`GercekKonumListesi` migration'ı); kaynaklar ve yerinde doğrulama soruları [KONUMLAR.md](KONUMLAR.md) içinde. Kullanılmayan konum silinmez, `Aktif=false` yapılır. |
+| Esyalar | Kayıp ve bulunan ilanları | Durum geçişleri yalnızca `DurumMakinesi` üzerinden yapılır. `GizliAyrinti` hiçbir liste/detay DTO'suna girmez. `Enlem`/`Boylam` isteğe bağlı harita pinidir (`KonumPini` migration'ı): yalnızca gösterim içindir, eşleştirmede kullanılmaz; ikisi birlikte gönderilmezse kaydedilmez. Hesap silinince bunlar da temizlenir. İlan sahibi başlık, açıklama, renk/marka, gizli ayrıntı ve harita pinini düzenleyebilir (`GuncellemeTarihi`); tür, kategori, konum ve olay tarihi eşleştirmeyi etkilediği için değişmez. |
 | EsyaFotograflari | İlan fotoğrafları | Dosya diskte durur; yeniden kodlanır, EXIF/konum silinir. |
 | Eslesmeler | Otomatik eşleşme önerileri ve sahiplik talepleri | Eşleşme kuralı: aynı kategori + aynı konum + ±3 gün. |
 | Mesajlar | Eşleşme içi mesajlaşma | Yalnızca eşleşmenin iki tarafı görür. |

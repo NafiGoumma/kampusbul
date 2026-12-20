@@ -34,9 +34,18 @@ export default function Yerlesim() {
   return (
     <>
       <a href="#ana-icerik" className="visually-hidden-focusable atla-baglantisi">Ana içeriğe geç</a>
-      <nav className="navbar navbar-expand-lg navbar-dark bg-primary sticky-top ust-menu" aria-label="Ana menü">
+      <nav className="navbar navbar-expand-lg sticky-top ust-menu" aria-label="Ana menü">
         <div className="container">
-          <Link className="navbar-brand fw-bold" to="/">KampüsBul</Link>
+          <Link className="navbar-brand marka" to="/" aria-label="KampüsBul ana sayfa">
+            <svg className="marka-isaret" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+              <rect width="40" height="40" rx="11" fill="#24407a" />
+              <path d="M20 9 6.5 16 20 23l13.5-7z" fill="#fff" />
+              <path d="M12 20v5.2c0 1.7 3.6 3.8 8 3.8s8-2.1 8-3.8V20l-8 4.2z" fill="#dbe4f6" />
+              <path d="M33.5 16v8" stroke="#c8963e" strokeWidth="1.8" strokeLinecap="round" />
+              <circle cx="33.5" cy="25.6" r="1.7" fill="#c8963e" />
+            </svg>
+            <span>Kampüs<b>Bul</b></span>
+          </Link>
           <button
             className="navbar-toggler" type="button"
             aria-controls="ana-menu" aria-expanded={acik} aria-label={acik ? 'Menüyü kapat' : 'Menüyü aç'}
@@ -69,7 +78,7 @@ export default function Yerlesim() {
                   <NavLink to="/hesabim" className="nav-link small text-white" onClick={kapat} aria-label={`Hesabım: ${kullanici.ad} ${kullanici.soyad}`}>
                     {kullanici.ad} {kullanici.soyad}
                   </NavLink>
-                  <button type="button" className="btn btn-sm btn-light" onClick={() => { cikis(); git('/giris'); }}>Çıkış</button>
+                  <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => { cikis(); git('/giris'); }}>Çıkış</button>
                 </div>
               </>
             ) : (
@@ -86,8 +95,10 @@ export default function Yerlesim() {
         <Outlet />
       </main>
 
-      <footer className="border-top bg-body-tertiary py-3 mt-auto">
-        <div className="container small text-body-secondary">
+      <footer className="alt-bilgi py-4 mt-auto">
+        <div className="container small text-body-secondary d-flex gap-3 align-items-start">
+          <img src="/selcuk-logo.png" alt="" width="44" height="44" className="selcuk-logo flex-none d-none d-sm-block" />
+          <div>
           <p className="mb-1">
             <strong>KampüsBul resmî bir Selçuk Üniversitesi hizmeti değildir.</strong>{' '}
             Topluma Hizmet Uygulamaları dersi kapsamında Teknoloji Fakültesi Bilgisayar Mühendisliği öğrencileri tarafından
@@ -98,6 +109,7 @@ export default function Yerlesim() {
             {' · '}<Link to="/nasil-kullanilir">Nasıl kullanılır?</Link>
             {' · '}<Link to="/kvkk">KVKK Aydınlatma Metni</Link>
           </p>
+          </div>
         </div>
       </footer>
     </>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { kimlikApi } from '../api/hizmetler';
 import { useOturum } from '../baglam/OturumBaglami';
-import { SayfaBasligi, Uyari, Yukleniyor } from '../bilesenler/Ortak';
+import { SayfaBasligi, SifreAlani, Uyari, Yukleniyor } from '../bilesenler/Ortak';
 import { hataMetni } from '../yardimcilar/bicim';
 
 /** Profil bilgileri ve KVKK silme hakkı ("Hesabımı sil"). */
@@ -68,8 +68,9 @@ export default function HesabimSayfasi() {
               <Uyari>{silHata}</Uyari>
               <form onSubmit={sil} noValidate>
                 <label htmlFor="sil-sifre" className="form-label">Onaylamak için şifreniz</label>
-                <input id="sil-sifre" type="password" className="form-control mb-2" autoComplete="current-password"
-                  value={sifre} onChange={(e) => setSifre(e.target.value)} style={{ maxWidth: 360 }} />
+                <div style={{ maxWidth: 360 }} className="mb-3">
+                  <SifreAlani id="sil-sifre" otomatikTamamlama="current-password" value={sifre} onChange={(e) => setSifre(e.target.value)} />
+                </div>
                 <div className="form-check mb-3">
                   <input id="sil-anladim" type="checkbox" className="form-check-input" checked={anladim} onChange={(e) => setAnladim(e.target.checked)} />
                   <label htmlFor="sil-anladim" className="form-check-label">Hesabımın ve kişisel verilerimin kalıcı olarak silineceğini anladım.</label>

@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { bildirimApi, eslesmeApi, esyaApi, mesajApi } from '../api/hizmetler';
 import { EslesmeDurumRozeti, KorumaliResim, OnayliDugme, SayfaBasligi, Uyari, Yukleniyor } from '../bilesenler/Ortak';
 import { gunBicimle, hataMetni, zamanBicimle } from '../yardimcilar/bicim';
+import { BosDurum } from '../bilesenler/Ikon';
 
 const ADIMLAR = [
   { anahtar: 'eslesme', metin: 'Eşleşme bulundu' },
@@ -41,7 +42,7 @@ export function EslesmelerSayfasi() {
       <SayfaBasligi alt="Otomatik eşleşmeler, sahiplik talepleriniz ve bulduğunuz eşyalara gelen talepler.">Eşleşmeler</SayfaBasligi>
       <Uyari>{hata}</Uyari>
       {!liste && !hata && <Yukleniyor />}
-      {liste?.length === 0 && <p>Henüz eşleşme yok. İlan verdiğinizde uygun ilanlarla otomatik eşleştirilir.</p>}
+      {liste?.length === 0 && <BosDurum ikon="eslesme" baslik="Henüz eşleşme yok.">İlan verdiğinizde uygun ilanlarla otomatik eşleştirilir.</BosDurum>}
       {liste?.length > 0 && (
         <ul className="list-group">
           {liste.map((e) => (
@@ -395,7 +396,7 @@ export function MesajlarSayfasi() {
       <SayfaBasligi alt="Mesajlaşma, sahiplik talebi açıldıktan teslime kadar eşleşmenin iki tarafı arasında açıktır.">Mesajlar</SayfaBasligi>
       <Uyari>{hata}</Uyari>
       {!liste && !hata && <Yukleniyor />}
-      {liste?.length === 0 && <p>Henüz konuşmanız yok.</p>}
+      {liste?.length === 0 && <BosDurum ikon="mesaj" baslik="Henüz konuşmanız yok.">Bir eşleşme onaylandığında buluşma için buradan yazışabilirsiniz.</BosDurum>}
       {liste?.length > 0 && (
         <ul className="list-group">
           {liste.map((k) => (
@@ -507,7 +508,7 @@ export function BildirimlerSayfasi() {
         <button type="button" className="btn btn-sm btn-outline-secondary mb-3" onClick={() => bildirimApi.tumuOkundu().then(yukle)}>Tümünü okundu say</button>
       )}
       {!sonuc && !hata && <Yukleniyor />}
-      {sonuc?.ogeler.length === 0 && <p>Bildiriminiz yok.</p>}
+      {sonuc?.ogeler.length === 0 && <BosDurum ikon="zil" baslik="Bildiriminiz yok.">Yeni eşleşme ve mesajlar burada görünür.</BosDurum>}
       {sonuc?.ogeler.length > 0 && (
         <ul className="list-group">
           {sonuc.ogeler.map((b) => (
