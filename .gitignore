@@ -21,6 +21,10 @@ dist/
 coverage/
 *.log
 
+# Claude Code: yerel git çalışma kopyaları (worktree) ve kişisel ayarlar
+.claude/worktrees/
+.claude/settings.local.json
+
 # Editör / işletim sistemi
 .vscode/*
 !.vscode/extensions.json

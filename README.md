@@ -123,7 +123,7 @@ npm run dev        # http://localhost:5173  (/api istekleri https://localhost:72
 ### 3. Testler
 
 ```powershell
-cd backend;  dotnet test     # 139 test: kurallar, durum geçişleri, teslim akışı, kampüs güvenliği, bildir/engelle, ilan kapatma, askıya alma, hesap silme, 60 gün, EXIF, kilitleme, şifre sıfırlama, renk/marka, API
+cd backend;  dotnet test     # 151 test: kurallar, durum geçişleri, teslim akışı, kampüs güvenliği, bildir/engelle, ilan kapatma ve düzenleme, askıya alma, hesap silme, 60 gün, EXIF, kilitleme, şifre sıfırlama, renk/marka, güvenlik başlıkları, API
 cd frontend; npm test        # 24 test: biçim yardımcıları, erişim yönlendirmesi, kayıt / şifre sıfırlama / hesap silme / ilan formları
 ```
 

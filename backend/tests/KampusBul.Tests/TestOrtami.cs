@@ -125,7 +125,7 @@ public sealed class TestOrtami : IAsyncDisposable
 
     public async Task<EsyaDetayDto> IlanVerAsync(int kullaniciId, EsyaTuru tur, int kategoriId = 1, int konumId = 1,
         int gunOnce = 0, string? gizli = "Arkasında mavi bir çıkartma var", int fotografSayisi = -1,
-        string? renk = null, string? marka = null)
+        string? renk = null, string? marka = null, double? enlem = null, double? boylam = null)
     {
         var dto = new EsyaOlusturDto
         {
@@ -136,6 +136,8 @@ public sealed class TestOrtami : IAsyncDisposable
             KonumId = konumId,
             OlayTarihi = Bugun.AddDays(-gunOnce),
             GizliAyrinti = tur == EsyaTuru.Bulunan ? gizli : null,
+            Enlem = enlem,
+            Boylam = boylam,
             Renk = renk,
             Marka = marka
         };

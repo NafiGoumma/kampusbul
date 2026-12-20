@@ -16,8 +16,16 @@ const VARSAYILAN_YAKINLASTIRMA = 16;
 
 function temelHaritaOlustur(eleman, merkez) {
   const harita = L.map(eleman, { attributionControl: true }).setView(merkez, VARSAYILAN_YAKINLASTIRMA);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  // Yayındaki güvenlik başlıklarıyla uyum (nginx.conf ve GuvenlikBasliklariMiddleware):
+  // - CSP img-src yalnızca https://tile.openstreetmap.org adresine izin verir (alt alan adları {s} kullanılmaz).
+  // - Cross-Origin-Embedder-Policy: require-corp altında başka kökenden gelen karolar ancak CORS isteğiyle yüklenir;
+  //   OSM "Access-Control-Allow-Origin: *" döndürdüğü için crossOrigin yeterlidir.
+  // - Site genelinde Referrer-Policy: no-referrer var; OSM kullanım koşulları geçerli bir Referer istediğinden
+  //   karolara yalnızca site kökeni (yol olmadan) gönderilir.
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
+    crossOrigin: true,
+    referrerPolicy: 'strict-origin-when-cross-origin',
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> katkıda bulunanları'
   }).addTo(harita);
   return harita;

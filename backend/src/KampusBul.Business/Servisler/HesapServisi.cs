@@ -214,6 +214,9 @@ public sealed class HesapServisi : IHesapServisi
                 i.Renk = null;
                 i.Marka = null;
                 i.GizliAyrinti = null;
+                // Harita konumu cihazın konum servisinden alınmış olabilir (KVKK metni md. 2): o da silinir.
+                i.Enlem = null;
+                i.Boylam = null;
                 foreach (var f in i.Fotograflar.ToList())
                 {
                     silinecekDosyalar.Add(f.DosyaAdi);

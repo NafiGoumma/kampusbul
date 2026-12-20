@@ -4,6 +4,8 @@ Veritabanı, rehberde belirtilen 9 tablodan oluşur. EF Core Code-First ile üre
 
 ![ER diyagramı](gorseller/er-diyagrami.png)
 
+> Görseldeki diyagram `KonumPini` migration'ından öncesine aittir. `Esyalar` tablosundaki `Enlem`, `Boylam` ve `GuncellemeTarihi` alanları yalnızca aşağıdaki güncel Mermaid diyagramında görünür.
+
 ```mermaid
 erDiagram
     Kullanicilar ||--o{ Esyalar : "ilan verir"
@@ -53,6 +55,8 @@ erDiagram
         string Marka "isteğe bağlı"
         int KategoriId FK
         int KonumId FK
+        double Enlem "isteğe bağlı, harita pini"
+        double Boylam "isteğe bağlı, harita pini"
         date OlayTarihi
         int Durum "Açık, Eşleşme Bulundu, Sahiplik Doğrulandı, Teslim Edildi, Süresi Doldu, Kapatıldı"
         string GizliAyrinti "hiçbir listede gösterilmez"
@@ -61,6 +65,7 @@ erDiagram
         int SikayetSayisi
         bool YayindanKaldirildi
         datetime OlusturmaTarihi
+        datetime GuncellemeTarihi "ilan düzenlenince"
     }
     EsyaFotograflari {
         int Id PK
@@ -121,7 +126,7 @@ erDiagram
 | Kullanicilar | Öğrenci ve yönetici hesapları | Telefon numarası alanı kullanılmaz. Hesap silinince ad, e-posta ve öğrenci no anonimleştirilir. |
 | Kategoriler | Eşya kategorileri (16 örnek) | Tohum verisi; `Aktif` ile gizlenebilir. |
 | Konumlar | Kampüs konumları (12 örnek) | Tohum verisi örnektir; gerçek liste pilot öncesi girilecek. |
-| Esyalar | Kayıp ve bulunan ilanları | Durum geçişleri yalnızca `DurumMakinesi` üzerinden yapılır. `GizliAyrinti` hiçbir liste/detay DTO'suna girmez. |
+| Esyalar | Kayıp ve bulunan ilanları | Durum geçişleri yalnızca `DurumMakinesi` üzerinden yapılır. `GizliAyrinti` hiçbir liste/detay DTO'suna girmez. `Enlem`/`Boylam` isteğe bağlı harita pinidir (`KonumPini` migration'ı): yalnızca gösterim içindir, eşleştirmede kullanılmaz; ikisi birlikte gönderilmezse kaydedilmez. Hesap silinince bunlar da temizlenir. İlan sahibi başlık, açıklama, renk/marka, gizli ayrıntı ve harita pinini düzenleyebilir (`GuncellemeTarihi`); tür, kategori, konum ve olay tarihi eşleştirmeyi etkilediği için değişmez. |
 | EsyaFotograflari | İlan fotoğrafları | Dosya diskte durur; yeniden kodlanır, EXIF/konum silinir. |
 | Eslesmeler | Otomatik eşleşme önerileri ve sahiplik talepleri | Eşleşme kuralı: aynı kategori + aynı konum + ±3 gün. |
 | Mesajlar | Eşleşme içi mesajlaşma | Yalnızca eşleşmenin iki tarafı görür. |
