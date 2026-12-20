@@ -246,7 +246,7 @@ function KullaniciArama({ onSec }) {
     <div className="mb-4">
       <label htmlFor="kullanici-ara" className="form-label small">Hesap ara (ad, soyad ya da öğrenci numarası)</label>
       <input id="kullanici-ara" type="search" className="form-control mb-2" value={q} onChange={(e) => setQ(e.target.value)}
-        placeholder="ör. Ayşe ya da 233311122" style={{ maxWidth: 420 }} />
+        placeholder="ör. Ayşe ya da 990000001" style={{ maxWidth: 420 }} />
       <Uyari>{hata}</Uyari>
       {araniyor && <p className="small text-body-secondary" role="status">Aranıyor…</p>}
       {!araniyor && sonuclar?.length === 0 && <p className="small text-body-secondary">Sonuç yok.</p>}

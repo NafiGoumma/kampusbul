@@ -35,10 +35,20 @@ jobs:
       - name: Arka uç testleri
         run: dotnet test backend/KampusBul.slnx -c Release
 
+      # Bilinen açığı olan NuGet paketi (dolaylı bağımlılıklar dahil) varsa derleme kırılır.
+      - name: NuGet güvenlik açığı denetimi
+        run: |
+          dotnet list backend/KampusBul.slnx package --vulnerable --include-transitive | tee nuget-acik.txt
+          if grep -q "has the following vulnerable packages" nuget-acik.txt; then
+            echo "::error::Güvenlik açığı olan NuGet paketi var. backend/Directory.Packages.props içindeki sürümü yükseltin."
+            exit 1
+          fi
+
       - name: Ön yüz testleri ve derleme
         working-directory: frontend
         run: |
           npm ci --no-audit --no-fund
+          npm audit --omit=dev --audit-level=high
           npm test
           npm run build
 
