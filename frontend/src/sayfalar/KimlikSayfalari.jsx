@@ -348,7 +348,7 @@ export function SifreSifirlaSayfasi() {
 export function KvkkSayfasi() {
   return (
     <article className="bg-white rounded p-3 p-md-4 border" style={{ maxWidth: 820 }}>
-      <SayfaBasligi alt="Sürüm 1.0 · 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) md. 10 kapsamında">
+      <SayfaBasligi alt="Sürüm 1.1 · 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) md. 10 kapsamında">
         KVKK Aydınlatma Metni
       </SayfaBasligi>
       <div className="alert alert-warning small" role="note">
@@ -366,6 +366,12 @@ export function KvkkSayfasi() {
       <ul>
         <li>Kimlik ve iletişim: öğrenci numarası, ad soyad, öğrenci e-posta adresi.</li>
         <li>İlan bilgileri: eşya türü, açıklaması, kategori, kampüs içi konum ve tarih.</li>
+        <li>
+          Harita konumu (isteğe bağlı): ilan verirken haritada işaretlediğiniz noktanın enlem ve boylamı. &quot;Bulunduğum
+          konumu kullan&quot; düğmesine basarsanız bu nokta cihazınızın konum servisinden alınır; tarayıcınız önce sizden izin
+          ister. Konumunuz yalnızca düğmeye bastığınızda, bir kez okunur ve sürekli izlenmez. İşaretlenen nokta ilanı görenlere
+          gösterilir; eşleştirmede kullanılmaz.
+        </li>
         <li>Eşya fotoğrafları: yüklenirken konum (EXIF/GPS) ve cihaz bilgileri silinir.</li>
         <li>Site içi mesajlar ve teslim kayıtları.</li>
         <li>Güvenlik kayıtları: hatalı giriş denemeleri.</li>
@@ -382,6 +388,8 @@ export function KvkkSayfasi() {
       <p>
         Verileriniz açık rızanıza dayanılarak işlenir. Üçüncü kişilerle paylaşılmaz; yalnızca barındırma (bulut sunucu) ve
         e-posta gönderim hizmeti için teknik olarak gerekli ölçüde hizmet sağlayıcılar tarafından işlenebilir.
+        Harita görüntüleri OpenStreetMap sunucularından yüklenir. Bu sırada tarayıcınızın IP adresi ve sitemizin adresi
+        OpenStreetMap Vakfı&apos;na iletilir; ilan bilgileriniz, adınız ve işaretlediğiniz konum iletilmez.
         Eşleşen ilanlarda karşı tarafa adınız ancak sahiplik doğrulandıktan sonra, teslimde ad kontrolü için gösterilir.
       </p>
 

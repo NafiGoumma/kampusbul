@@ -52,7 +52,7 @@ public static class BaslangicVerisi
                 OgrenciNo = config["YoneticiTohum:OgrenciNo"] ?? "000000000",
                 Ad = config["YoneticiTohum:Ad"] ?? "KampüsBul",
                 Soyad = config["YoneticiTohum:Soyad"] ?? "Yönetici",
-                KayitTarihi = DateTime.UtcNow, KvkkOnayTarihi = DateTime.UtcNow, KvkkMetinSurumu = config["Uygulama:KvkkMetinSurumu"] ?? "1.0",
+                KayitTarihi = DateTime.UtcNow, KvkkOnayTarihi = DateTime.UtcNow, KvkkMetinSurumu = config["Uygulama:KvkkMetinSurumu"] ?? "1.1",
                 LockoutEnabled = true
             };
             var r = await um.CreateAsync(k, sifre);
@@ -89,7 +89,7 @@ public static class BaslangicVerisi
             k = new Kullanici
             {
                 UserName = eposta, Email = eposta, EmailConfirmed = true, OgrenciNo = no, Ad = ad, Soyad = soyad,
-                KayitTarihi = DateTime.UtcNow, KvkkOnayTarihi = DateTime.UtcNow, KvkkMetinSurumu = "1.0", LockoutEnabled = true
+                KayitTarihi = DateTime.UtcNow, KvkkOnayTarihi = DateTime.UtcNow, KvkkMetinSurumu = "1.1", LockoutEnabled = true
             };
             var r = await um.CreateAsync(k, sifre!);
             if (!r.Succeeded) throw new InvalidOperationException(string.Join(", ", r.Errors.Select(e => e.Description)));

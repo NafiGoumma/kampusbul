@@ -38,6 +38,13 @@ Uygulama planının 3–4. haftasında Figma ile ekran taslakları hazırlanmas�
 | <img src="gorseller/ekranlar/05-ilan-ver.png" width="240" alt="İlan ver formu üst kısmı"> | <img src="gorseller/ekranlar/06-ilan-ver-gizli-bilgi.png" width="240" alt="Gizli ayırt edici bilgi kutusu ve fotoğraf önizlemesi"> | <img src="gorseller/ekranlar/07-ilan-detayi.png" width="240" alt="İlan detay sayfası"> |
 | "Eşyamı kaybettim" ya da "Bir eşya buldum"; isteğe bağlı renk ve marka. | Bulunan eşyada gizli bilgi ve fotoğraf zorunlu; fotoğrafın konum bilgisi sunucuda silinir. | Gizli bilgi ilanda görünmez; başkaları "Bu benim" diyebilir. |
 
+### Haritada işaretleme ve ilanı düzenleme
+
+<img src="gorseller/ekranlar/20-ilan-ver-harita.jpg" width="760" alt="İlan ver formunda isteğe bağlı harita: kampüs haritası, işaretlenen nokta, Bulunduğum konumu kullan ve İşareti kaldır düğmeleri">
+
+- **Harita (isteğe bağlı):** Konum listeden seçilir; harita yalnızca daha hassas bir nokta göstermek içindir ve eşleştirmeyi etkilemez. Haritaya tıklayarak ya da **Bulunduğum konumu kullan** düğmesiyle pin bırakılır. Düğmeye basılınca tarayıcı önce izin ister. Harita OpenStreetMap'tir; hesap ya da API anahtarı gerekmez.
+- **İlanı düzenle:** İlan sahibi, ilan *Açık* ya da *Eşleşme Bulundu* durumundayken detay sayfasındaki **İlanı düzenle** düğmesiyle başlık, açıklama, renk/marka, gizli bilgi ve harita pinini düzeltebilir. Tür, kategori, konum ve tarih eşleştirmeyi etkilediği için değiştirilemez; bunlar yanlışsa ilan kapatılıp yeniden verilir. Sahiplik doğrulandıktan sonra düzenleme kapanır.
+
 ## 4. Eşleşmeden teslime
 
 | 1. Eşleşme önerisi | 2. Sahiplik kararı | 3. Mesajlaşma |
@@ -62,6 +69,10 @@ Uygulama planının 3–4. haftasında Figma ile ekran taslakları hazırlanmas�
 <img src="gorseller/ekranlar/18-yonetici-paneli.png" width="760" alt="Yönetici paneli: etki ölçütü kartları ve grafikler">
 
 Etki ölçütleri (sahibine ulaşma oranı, ortalama teslim süresi, kayıtlı öğrenci, ilan sayısı) ve hedefleri; ilan denetimi, kullanıcı bildirimleri ve hesaplar sekmeleri.
+
+<img src="gorseller/ekranlar/21-yonetici-hesap-arama.jpg" width="760" alt="Yönetici paneli Hesaplar sekmesi: ad, soyad ya da öğrenci numarasıyla hesap arama, durum sütunu ve Askıya al düğmeleri">
+
+**Hesaplar** sekmesi: ad, soyad ya da öğrenci numarasıyla hesap aranır (en fazla 30 sonuç). Yönetici hesapları etiketle gösterilir ve askıya alınamaz. Silinmiş hesaplar listelenmez. Görüntüdeki hesaplar örnek veridir.
 
 <img src="gorseller/ekranlar/19-qr-afis.png" width="760" alt="Yazdırılabilir QR kodlu duyuru afişi">
 
