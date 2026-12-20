@@ -59,7 +59,7 @@ jobs:
           cp -r frontend/dist/* yayin/uygulama/wwwroot/
           rm -f yayin/uygulama/appsettings.Development.json
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: kampusbul-uygulama
           path: yayin/uygulama
