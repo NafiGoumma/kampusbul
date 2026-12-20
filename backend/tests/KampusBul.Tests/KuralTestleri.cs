@@ -205,14 +205,15 @@ public class YardimciKuralTestleri
     [Fact]
     public void HicbirIlanDtosu_GizliAyrintiTasimaz()
     {
-        // Gizli ayırt edici bilgi hiçbir ilanda gösterilmez: yalnızca GizliAyrintiDto (bulan kişiye özel) taşıyabilir.
+        // Gizli ayırt edici bilgi hiçbir ilanda gösterilmez: yalnızca GizliAyrintiDto (bulan kişiye özel) ile
+        // girdi DTO'ları (ilan verme / düzenleme; bulan kişinin kendi gizli ayrıntısını yazdığı/güncellediği) taşıyabilir.
+        var izinliTurler = new[] { typeof(GizliAyrintiDto), typeof(EsyaOlusturDto), typeof(EsyaDuzenleDto) };
         var dtolar = typeof(EsyaDetayDto).Assembly.GetTypes()
-            .Where(t => t.Namespace == typeof(EsyaDetayDto).Namespace && t != typeof(GizliAyrintiDto));
+            .Where(t => t.Namespace == typeof(EsyaDetayDto).Namespace && !izinliTurler.Contains(t));
         foreach (var t in dtolar)
         {
             var alanlar = t.GetProperties(BindingFlags.Public | BindingFlags.Instance).Select(p => p.Name);
-            Assert.DoesNotContain(alanlar, a => a.Contains("Gizli", StringComparison.OrdinalIgnoreCase)
-                                                 && t != typeof(EsyaOlusturDto));
+            Assert.DoesNotContain(alanlar, a => a.Contains("Gizli", StringComparison.OrdinalIgnoreCase));
         }
     }
 }

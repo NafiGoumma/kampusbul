@@ -6,12 +6,12 @@ import {
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, LineController, LineElement, PointElement, Tooltip, Legend);
 
 // Doğrulanmış kategorik palet (sabit sıra; renk varlığa bağlıdır, sıralamaya değil).
-export const SERI_RENKLERI = ['#2a78d6', '#eb6834', '#1baf7a'];
-const METIN = '#212529';
-const IKINCIL = '#52514e';
-const IZGARA = 'rgba(0, 0, 0, 0.08)';
+export const SERI_RENKLERI = ['#24407a', '#c8963e', '#1f6b4a'];
+const METIN = '#1c2a4a';
+const IKINCIL = '#5b6580';
+const IZGARA = 'rgba(36, 64, 122, 0.09)';
 
-Chart.defaults.font.family = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+Chart.defaults.font.family = '\'Inter Variable\', system-ui, -apple-system, \'Segoe UI\', Roboto, sans-serif';
 Chart.defaults.color = IKINCIL;
 
 /**
@@ -40,7 +40,7 @@ export default function Grafik({ baslik, aciklama, tip, etiketler, seriler }) {
           backgroundColor: SERI_RENKLERI[i],
           borderColor: SERI_RENKLERI[i],
           borderWidth: tip === 'line' ? 2 : 0,
-          borderRadius: tip === 'bar' ? 4 : 0,
+          borderRadius: tip === 'bar' ? 6 : 0,
           borderSkipped: 'start',
           maxBarThickness: 22,
           pointRadius: 4,
@@ -57,7 +57,7 @@ export default function Grafik({ baslik, aciklama, tip, etiketler, seriler }) {
         interaction: tip === 'line' ? { mode: 'index', intersect: false } : { mode: 'nearest', intersect: false, axis: yatay ? 'y' : 'x' },
         plugins: {
           legend: { display: coklu, position: 'top', align: 'start', labels: { color: METIN, boxWidth: 12, boxHeight: 12, useBorderRadius: true, borderRadius: 2 } },
-          tooltip: { backgroundColor: '#fff', titleColor: METIN, bodyColor: METIN, borderColor: '#dee2e6', borderWidth: 1, padding: 10, boxPadding: 4 }
+          tooltip: { backgroundColor: '#fff', titleColor: METIN, bodyColor: METIN, borderColor: '#e6dfcf', borderWidth: 1, padding: 10, boxPadding: 4 }
         },
         scales: {
           x: {

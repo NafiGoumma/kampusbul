@@ -52,6 +52,7 @@ public record EsyaDetayDto(
     DateTime? GuvenligeBirakmaTarihi,
     bool GuvenligeBirakabilir,
     bool Kapatabilir,
+    bool Duzenlenebilir,
     string? KapatmaNedeni);
 
 public class IlanKapatDto
@@ -106,6 +107,38 @@ public class EsyaOlusturDto
     /// <summary>Yalnızca bulunan eşyada zorunlu; ilanda görünmez.</summary>
     [StringLength(500, ErrorMessage = "Gizli ayrıntı en fazla 500 karakter olabilir.")]
     public string? GizliAyrinti { get; set; }
+}
+
+/// <summary>
+/// İlan düzenleme: yalnızca başlık, açıklama, renk/marka, (bulunan eşyada) gizli ayrıntı ve harita konumu değişir.
+/// Tür, kategori, konum ve olay tarihi değişmez (eşleştirme kuralını etkiler); bunlar için ilan kapatılıp yeniden verilir.
+/// </summary>
+public class EsyaDuzenleDto
+{
+    [Required(ErrorMessage = "Başlık zorunludur.")]
+    [StringLength(100, MinimumLength = 3, ErrorMessage = "Başlık 3–100 karakter olmalıdır.")]
+    public string Baslik { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Açıklama zorunludur.")]
+    [StringLength(1000, MinimumLength = 10, ErrorMessage = "Açıklama 10–1000 karakter olmalıdır.")]
+    public string Aciklama { get; set; } = string.Empty;
+
+    [StringLength(30, ErrorMessage = "Renk en fazla 30 karakter olabilir.")]
+    public string? Renk { get; set; }
+
+    [StringLength(50, ErrorMessage = "Marka/model en fazla 50 karakter olabilir.")]
+    public string? Marka { get; set; }
+
+    /// <summary>Yalnızca bulunan eşyada zorunlu; ilanda görünmez.</summary>
+    [StringLength(500, ErrorMessage = "Gizli ayrıntı en fazla 500 karakter olabilir.")]
+    public string? GizliAyrinti { get; set; }
+
+    /// <summary>İsteğe bağlı; haritada işaretlenen hassas konum. Yalnızca gösterim için.</summary>
+    [Range(-90, 90, ErrorMessage = "Geçersiz enlem.")]
+    public double? Enlem { get; set; }
+
+    [Range(-180, 180, ErrorMessage = "Geçersiz boylam.")]
+    public double? Boylam { get; set; }
 }
 
 /// <summary>Yüklenen dosyanın API katmanından bağımsız temsili.</summary>
@@ -337,6 +370,9 @@ public class AskidanCikarDto
 }
 
 public record AskidakiHesapDto(string OgrenciNo, string AdSoyad, DateTime? AskiyaAlmaTarihi, string? Neden);
+
+/// <summary>Yönetici: öğrenci numarası, ad ya da soyadla hesap arama sonucu (askıya alma ekranında kullanıcı bulmak için).</summary>
+public record KullaniciAramaDto(string OgrenciNo, string AdSoyad, bool AskidaMi, bool YoneticiMi);
 
 public class HesapSilDto
 {

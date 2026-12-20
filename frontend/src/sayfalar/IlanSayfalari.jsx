@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { eslesmeApi, esyaApi, sozlukApi } from '../api/hizmetler';
+import { BosDurum, Ikon, KartIskeleti } from '../bilesenler/Ikon';
 import { KonumGosteriHarita, KonumSeciciHarita } from '../bilesenler/Harita';
 import {
-  BuyukGorselKatmani, EslesmeDurumRozeti, IlanDurumRozeti, KorumaliResim, OnayliDugme, SayfaBasligi, TurRozeti, Uyari, Yukleniyor
+  BuyukGorselKatmani, EslesmeDurumRozeti, IlanDurumRozeti, KorumaliResim, OnayliDugme, SayfaBasligi, SurecSeridi, TurRozeti, Uyari, Yukleniyor
 } from '../bilesenler/Ortak';
 import {
   bugunIso, dosyaBoyutu, goreliZaman, gunBicimle, hataMetni, IZINLI_FOTOGRAF_TURLERI, MAKS_FOTOGRAF, MAKS_FOTOGRAF_BAYT, zamanBicimle
@@ -84,9 +85,39 @@ export function IlanListesiSayfasi() {
 
   return (
     <>
-      <SayfaBasligi alt="Kampüste kaybedilen ve bulunan eşyalar. Aradığını bulamazsan ilan ver; eşleşme olunca haber veririz.">
-        İlanlar
-      </SayfaBasligi>
+      <section className="karsilama" aria-labelledby="karsilama-baslik">
+        <div className="karsilama-metin">
+          <p className="karsilama-ust">
+            <img src="/selcuk-logo.png" alt="" width="28" height="28" className="selcuk-logo" />
+            Selçuk Üniversitesi · Kampüs kayıp eşya sistemi
+          </p>
+          <SayfaBasligi alt="Kampüste kaybedilen ve bulunan eşyalar. Aradığını bulamazsan ilan ver; eşleşme olunca haber veririz.">
+            İlanlar
+          </SayfaBasligi>
+          <div className="d-flex flex-wrap gap-2 mt-3">
+            <Link to="/ilan-ver?tur=Kayip" className="btn btn-primary d-inline-flex align-items-center gap-2">
+              <Ikon ad="kayip" boyut={18} /> Eşyamı kaybettim
+            </Link>
+            <Link to="/ilan-ver?tur=Bulunan" className="btn btn-outline-primary d-inline-flex align-items-center gap-2">
+              <Ikon ad="bulunan" boyut={18} /> Bir eşya buldum
+            </Link>
+          </div>
+        </div>
+        <svg className="karsilama-cizim" viewBox="0 0 260 180" aria-hidden="true" focusable="false">
+          <rect x="30" y="86" width="150" height="74" rx="8" fill="#fff" stroke="#24407a" strokeWidth="2.5" />
+          <path d="M30 98h150" stroke="#24407a" strokeWidth="2.5" />
+          <path d="M18 86 105 34l87 52" fill="#e8edf8" stroke="#24407a" strokeWidth="2.5" strokeLinejoin="round" />
+          <rect x="88" y="116" width="34" height="44" rx="4" fill="#fbf1dc" stroke="#c8963e" strokeWidth="2.5" />
+          <rect x="46" y="114" width="26" height="22" rx="3" fill="#e8edf8" stroke="#24407a" strokeWidth="2" />
+          <rect x="138" y="114" width="26" height="22" rx="3" fill="#e8edf8" stroke="#24407a" strokeWidth="2" />
+          <path d="M105 34V14m0 0 22 6-22 6" fill="#c8963e" stroke="#c8963e" strokeWidth="2" strokeLinejoin="round" />
+          <circle cx="204" cy="112" r="30" fill="#fff" stroke="#c8963e" strokeWidth="5" />
+          <path d="m226 134 22 22" stroke="#c8963e" strokeWidth="7" strokeLinecap="round" />
+          <path d="M193 112l8 8 14-16" fill="none" stroke="#1f6b4a" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </section>
+
+      <SurecSeridi />
 
       <form className="card card-body mb-4" onSubmit={ara} role="search" aria-label="İlan arama">
         <div className="row g-2">
@@ -150,15 +181,14 @@ export function IlanListesiSayfasi() {
       </form>
 
       <Uyari>{hata}</Uyari>
-      {!sonuc && !hata && <Yukleniyor metin="İlanlar yükleniyor…" />}
+      {!sonuc && !hata && <KartIskeleti />}
       {sonuc && (
         <>
           <p className="small text-body-secondary" role="status" aria-live="polite">{sonuc.toplamKayit} ilan bulundu.</p>
           {sonuc.ogeler.length === 0 ? (
-            <div className="text-center my-5">
-              <p>Bu ölçütlere uyan ilan yok.</p>
-              <Link to="/ilan-ver" className="btn btn-primary">İlan ver</Link>
-            </div>
+            <BosDurum ikon="kayip" baslik="Bu ölçütlere uyan ilan yok." eylem={<Link to="/ilan-ver" className="btn btn-primary mt-2">İlan ver</Link>}>
+              Filtreleri değiştirmeyi dene ya da kendi ilanını vererek eşleşme bildirimi al.
+            </BosDurum>
           ) : (
             <ul className="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-3 list-unstyled">
               {sonuc.ogeler.map((i) => <li key={i.id} className="col"><IlanKarti ilan={i} /></li>)}
@@ -186,8 +216,9 @@ export function IlanListesiSayfasi() {
 export function IlanVerSayfasi() {
   const { kategoriler, konumlar } = useSozluk();
   const git = useNavigate();
+  const [params] = useSearchParams();
   const [f, setF] = useState({
-    tur: 'Kayip', baslik: '', aciklama: '', renk: '', marka: '', kategoriId: '', konumId: '',
+    tur: params.get('tur') === 'Bulunan' ? 'Bulunan' : 'Kayip', baslik: '', aciklama: '', renk: '', marka: '', kategoriId: '', konumId: '',
     olayTarihi: bugunIso(), gizliAyrinti: '', enlem: null, boylam: null
   });
   const [dosyalar, setDosyalar] = useState([]);
@@ -529,6 +560,79 @@ function IlaniKapatFormu({ ilan, onGuncel }) {
   );
 }
 
+/** İlan sahibi: başlık, açıklama, renk/marka, (bulunan eşyada) gizli ayrıntı ve harita konumunu düzenler. */
+function IlanDuzenleFormu({ ilan, gizliBaslangic, onGuncel, onVazgec }) {
+  const bulunan = ilan.tur === 'Bulunan';
+  const [f, setF] = useState({
+    baslik: ilan.baslik, aciklama: ilan.aciklama, renk: ilan.renk || '', marka: ilan.marka || '',
+    gizliAyrinti: gizliBaslangic ?? '', enlem: ilan.enlem ?? null, boylam: ilan.boylam ?? null
+  });
+  const [hata, setHata] = useState('');
+  const [gonderiliyor, setGonderiliyor] = useState(false);
+
+  const degistir = (alan) => (e) => setF({ ...f, [alan]: e.target.value });
+
+  async function gonder(e) {
+    e.preventDefault();
+    setHata('');
+    if (f.baslik.trim().length < 3) { setHata('Başlık en az 3 karakter olmalıdır.'); return; }
+    if (f.aciklama.trim().length < 10) { setHata('Açıklama en az 10 karakter olmalıdır.'); return; }
+    if (bulunan && f.gizliAyrinti.trim().length < 3) { setHata('Gizli ayırt edici bilgi en az 3 karakter olmalıdır.'); return; }
+    setGonderiliyor(true);
+    try {
+      const guncel = await esyaApi.duzenle(ilan.id, {
+        Baslik: f.baslik.trim(), Aciklama: f.aciklama.trim(),
+        Renk: f.renk.trim() || null, Marka: f.marka.trim() || null,
+        GizliAyrinti: bulunan ? f.gizliAyrinti.trim() : null,
+        Enlem: f.enlem, Boylam: f.boylam
+      });
+      onGuncel(guncel, bulunan ? f.gizliAyrinti.trim() : undefined);
+    } catch (h) {
+      setHata(hataMetni(h));
+    } finally {
+      setGonderiliyor(false);
+    }
+  }
+
+  return (
+    <form onSubmit={gonder} className="card card-body border-primary mb-3" aria-labelledby="duzenle-baslik">
+      <h2 id="duzenle-baslik" className="h6">İlanı düzenle</h2>
+      <p className="small text-body-secondary">Tür, kategori, konum ve tarih değiştirilemez (eşleştirmeyi etkiler). Bunları değiştirmek için ilanı kapatıp yeniden verin.</p>
+      <Uyari>{hata}</Uyari>
+      <label htmlFor="d-baslik" className="form-label">Başlık</label>
+      <input id="d-baslik" className="form-control mb-2" maxLength={100} value={f.baslik} onChange={degistir('baslik')} />
+      <label htmlFor="d-aciklama" className="form-label">Açıklama</label>
+      <textarea id="d-aciklama" rows={4} className="form-control mb-2" maxLength={1000} value={f.aciklama} onChange={degistir('aciklama')} />
+      <div className="row">
+        <div className="col-md-6 mb-2">
+          <label htmlFor="d-renk" className="form-label">Renk <span className="text-body-secondary fw-normal">(isteğe bağlı)</span></label>
+          <input id="d-renk" className="form-control" maxLength={30} value={f.renk} onChange={degistir('renk')} />
+        </div>
+        <div className="col-md-6 mb-2">
+          <label htmlFor="d-marka" className="form-label">Marka / model <span className="text-body-secondary fw-normal">(isteğe bağlı)</span></label>
+          <input id="d-marka" className="form-control" maxLength={50} value={f.marka} onChange={degistir('marka')} />
+        </div>
+      </div>
+      {bulunan && (
+        <div className="mb-2 p-3 rounded border border-warning-subtle bg-warning-subtle">
+          <label htmlFor="d-gizli" className="form-label fw-semibold">Gizli ayırt edici bilgi (ilanda görünmez)</label>
+          <textarea id="d-gizli" rows={2} className="form-control" maxLength={500} value={f.gizliAyrinti} onChange={degistir('gizliAyrinti')} />
+        </div>
+      )}
+      <div className="mb-2">
+        <span className="form-label d-block">Haritadaki konum <span className="text-body-secondary fw-normal">(isteğe bağlı)</span></span>
+        <KonumSeciciHarita enlem={f.enlem} boylam={f.boylam}
+          onSec={(enlem, boylam) => setF((onceki) => ({ ...onceki, enlem, boylam }))}
+          onTemizle={() => setF((onceki) => ({ ...onceki, enlem: null, boylam: null }))} />
+      </div>
+      <div className="d-flex gap-2">
+        <button type="submit" className="btn btn-primary" disabled={gonderiliyor}>{gonderiliyor ? 'Kaydediliyor…' : 'Kaydet'}</button>
+        <button type="button" className="btn btn-secondary" onClick={onVazgec} disabled={gonderiliyor}>Vazgeç</button>
+      </div>
+    </form>
+  );
+}
+
 function SikayetFormu({ esyaId }) {
   const [acik, setAcik] = useState(false);
   const [neden, setNeden] = useState('');
@@ -574,9 +678,10 @@ export function IlanDetaySayfasi() {
   const [gizli, setGizli] = useState(null);
   const [eslesmeler, setEslesmeler] = useState(null);
   const [buyukFotoSira, setBuyukFotoSira] = useState(null);
+  const [duzenleAcik, setDuzenleAcik] = useState(false);
 
   useEffect(() => {
-    setIlan(null); setHata(''); setGizli(null); setEslesmeler(null); setBuyukFotoSira(null);
+    setIlan(null); setHata(''); setGizli(null); setEslesmeler(null); setBuyukFotoSira(null); setDuzenleAcik(false);
     esyaApi.detay(id).then(setIlan).catch((h) => setHata(hataMetni(h)));
   }, [id]);
 
@@ -588,6 +693,11 @@ export function IlanDetaySayfasi() {
   if (!ilan) return <Yukleniyor />;
 
   const gizliGoster = () => esyaApi.gizliAyrinti(ilan.id).then(setGizli).catch((h) => setHata(hataMetni(h)));
+
+  async function duzenlemeyeBasla() {
+    if (ilan.tur === 'Bulunan' && !gizli) await gizliGoster();
+    setDuzenleAcik(true);
+  }
 
   return (
     <>
@@ -620,37 +730,60 @@ export function IlanDetaySayfasi() {
           )}
         </div>
         <div className="col-12 col-lg-6">
-          <div className="d-flex flex-wrap gap-1 mb-3">
-            <TurRozeti tur={ilan.tur} />
-            <IlanDurumRozeti tur={ilan.tur} durum={ilan.durum} />
-          </div>
-          <dl className="row mb-3">
-            <dt className="col-5 col-sm-4">Kategori</dt><dd className="col-7 col-sm-8">{ilan.kategoriAd}</dd>
-            <dt className="col-5 col-sm-4">Konum</dt><dd className="col-7 col-sm-8">{ilan.konumAd}</dd>
-            {ilan.renk && <><dt className="col-5 col-sm-4">Renk</dt><dd className="col-7 col-sm-8">{ilan.renk}</dd></>}
-            {ilan.marka && <><dt className="col-5 col-sm-4">Marka / model</dt><dd className="col-7 col-sm-8">{ilan.marka}</dd></>}
-            <dt className="col-5 col-sm-4">{ilan.tur === 'Kayip' ? 'Kaybolduğu gün' : 'Bulunduğu gün'}</dt>
-            <dd className="col-7 col-sm-8">{gunBicimle(ilan.olayTarihi)}</dd>
-            <dt className="col-5 col-sm-4">İlan tarihi</dt><dd className="col-7 col-sm-8">{zamanBicimle(ilan.olusturmaTarihi)}</dd>
-            <dt className="col-5 col-sm-4">Yayında kalma</dt><dd className="col-7 col-sm-8">{zamanBicimle(ilan.sonGecerlilikTarihi)} tarihine kadar</dd>
-          </dl>
-          <h2 className="h6">Açıklama</h2>
-          <p style={{ whiteSpace: 'pre-wrap' }}>{ilan.aciklama}</p>
-
-          {ilan.enlem != null && ilan.boylam != null && (
-            <div className="mb-3">
-              <h2 className="h6">Haritadaki konum</h2>
-              <KonumGosteriHarita enlem={ilan.enlem} boylam={ilan.boylam} />
+          <div className="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+            <div className="d-flex flex-wrap gap-1">
+              <TurRozeti tur={ilan.tur} />
+              <IlanDurumRozeti tur={ilan.tur} durum={ilan.durum} />
             </div>
+            {ilan.benimIlanim && ilan.duzenlenebilir && !duzenleAcik && (
+              <button type="button" className="btn btn-sm btn-outline-primary" onClick={duzenlemeyeBasla}>✏️ İlanı düzenle</button>
+            )}
+          </div>
+
+          {duzenleAcik && (
+            <IlanDuzenleFormu
+              ilan={ilan}
+              gizliBaslangic={gizli?.gizliAyrinti}
+              onGuncel={(guncelIlan, yeniGizli) => {
+                setIlan(guncelIlan);
+                if (yeniGizli !== undefined) setGizli({ esyaId: guncelIlan.id, gizliAyrinti: yeniGizli });
+                setDuzenleAcik(false);
+              }}
+              onVazgec={() => setDuzenleAcik(false)}
+            />
           )}
 
-          {ilan.benimIlanim && ilan.tur === 'Bulunan' && (
-            <div className="card card-body bg-warning-subtle mb-3">
-              <h2 className="h6">Gizli ayırt edici bilgi (yalnızca siz görürsünüz)</h2>
-              {gizli ? <p className="mb-0">{gizli.gizliAyrinti}</p> : (
-                <button type="button" className="btn btn-sm btn-outline-dark align-self-start" onClick={gizliGoster}>Göster</button>
+          {!duzenleAcik && (
+            <>
+              <dl className="row mb-3">
+                <dt className="col-5 col-sm-4">Kategori</dt><dd className="col-7 col-sm-8">{ilan.kategoriAd}</dd>
+                <dt className="col-5 col-sm-4">Konum</dt><dd className="col-7 col-sm-8">{ilan.konumAd}</dd>
+                {ilan.renk && <><dt className="col-5 col-sm-4">Renk</dt><dd className="col-7 col-sm-8">{ilan.renk}</dd></>}
+                {ilan.marka && <><dt className="col-5 col-sm-4">Marka / model</dt><dd className="col-7 col-sm-8">{ilan.marka}</dd></>}
+                <dt className="col-5 col-sm-4">{ilan.tur === 'Kayip' ? 'Kaybolduğu gün' : 'Bulunduğu gün'}</dt>
+                <dd className="col-7 col-sm-8">{gunBicimle(ilan.olayTarihi)}</dd>
+                <dt className="col-5 col-sm-4">İlan tarihi</dt><dd className="col-7 col-sm-8">{zamanBicimle(ilan.olusturmaTarihi)}</dd>
+                <dt className="col-5 col-sm-4">Yayında kalma</dt><dd className="col-7 col-sm-8">{zamanBicimle(ilan.sonGecerlilikTarihi)} tarihine kadar</dd>
+              </dl>
+              <h2 className="h6">Açıklama</h2>
+              <p style={{ whiteSpace: 'pre-wrap' }}>{ilan.aciklama}</p>
+
+              {ilan.enlem != null && ilan.boylam != null && (
+                <div className="mb-3">
+                  <h2 className="h6">Haritadaki konum</h2>
+                  <KonumGosteriHarita enlem={ilan.enlem} boylam={ilan.boylam} />
+                </div>
               )}
-            </div>
+
+              {ilan.benimIlanim && ilan.tur === 'Bulunan' && (
+                <div className="card card-body bg-warning-subtle mb-3">
+                  <h2 className="h6">Gizli ayırt edici bilgi (yalnızca siz görürsünüz)</h2>
+                  {gizli ? <p className="mb-0">{gizli.gizliAyrinti}</p> : (
+                    <button type="button" className="btn btn-sm btn-outline-dark align-self-start" onClick={gizliGoster}>Göster</button>
+                  )}
+                </div>
+              )}
+            </>
           )}
 
           {ilan.guvenligeBirakildi && (
@@ -708,7 +841,7 @@ export function IlanlarimSayfasi() {
       <SayfaBasligi alt="Sahibi çıkmayan ilanlar 60 gün sonra otomatik kapanır.">İlanlarım</SayfaBasligi>
       <Uyari>{hata}</Uyari>
       {!liste && !hata && <Yukleniyor />}
-      {liste?.length === 0 && <p>Henüz ilanınız yok. <Link to="/ilan-ver">İlan ver</Link></p>}
+      {liste?.length === 0 && <BosDurum ikon="kutu" baslik="Henüz ilanınız yok." eylem={<Link to="/ilan-ver" className="btn btn-primary mt-2">İlan ver</Link>}>Kaybettiğiniz ya da bulduğunuz bir eşyayı bildirin.</BosDurum>}
       {liste?.length > 0 && (
         <ul className="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3 list-unstyled">
           {liste.map((i) => <li key={i.id} className="col"><IlanKarti ilan={i} /></li>)}

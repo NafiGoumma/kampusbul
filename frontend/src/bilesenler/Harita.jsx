@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { Ikon } from './Ikon';
 
 /**
  * Haritalar OpenStreetMap üzerinden gösterilir (ücretsiz, hesap/API anahtarı gerekmez; Google değildir).
@@ -24,7 +25,7 @@ function temelHaritaOlustur(eleman, merkez) {
 
 function pinEkle(harita, enlem, boylam) {
   return L.circleMarker([enlem, boylam], {
-    radius: 11, color: '#0b5ed7', weight: 3, fillColor: '#3d8bfd', fillOpacity: 0.55
+    radius: 11, color: '#24407a', weight: 3, fillColor: '#c8963e', fillOpacity: 0.55
   }).addTo(harita);
 }
 
@@ -99,8 +100,8 @@ export function KonumSeciciHarita({ enlem, boylam, onSec, onTemizle }) {
         aria-label="Konum seçme haritası. Haritaya tıklayarak eşyanın yerini işaretleyin."
       />
       <div className="d-flex flex-wrap gap-2 align-items-center mt-2">
-        <button type="button" className="btn btn-sm btn-outline-primary" onClick={konumumuKullan} disabled={konumAraniyor}>
-          {konumAraniyor ? 'Konum alınıyor…' : '📍 Bulunduğum konumu kullan'}
+        <button type="button" className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1" onClick={konumumuKullan} disabled={konumAraniyor}>
+          <Ikon ad="konum" boyut={16} />{konumAraniyor ? 'Konum alınıyor…' : 'Bulunduğum konumu kullan'}
         </button>
         {enlem != null && boylam != null && (
           <button type="button" className="btn btn-sm btn-outline-secondary" onClick={onTemizle}>İşareti kaldır</button>
