@@ -125,6 +125,12 @@ curl https://$APP.azurewebsites.net/saglik        # {"durum":"ayakta"}
 az webapp log tail -g $RG -n $APP                 # canlı günlük
 ```
 
+Yönetici hesabıyla giriş yapabildiğinizi doğruladıktan sonra ilk yönetici şifresini ayarlardan silin. Hesap veritabanında kalır; şifrenin uygulama ayarlarında açık metin olarak durmasına gerek yoktur:
+
+```powershell
+az webapp config appsettings delete -g $RG -n $APP --setting-names YoneticiTohum__Sifre
+```
+
 ## 5. Yayın sonrası kontrol listesi
 
 - [ ] `https://$APP.azurewebsites.net` açılıyor, `http://` adresi HTTPS'e yönleniyor.
