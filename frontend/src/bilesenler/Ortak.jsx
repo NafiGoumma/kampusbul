@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { esyaApi } from '../api/hizmetler';
 import { useOturum } from '../baglam/OturumBaglami';
+import { Ikon } from './Ikon';
 import { durumRenk, ESLESME_DURUM_ETIKET, ilanDurumEtiketi } from '../yardimcilar/bicim';
 
 /**
@@ -89,7 +90,7 @@ export function KorumaliResim({ esyaId, fotografId, alt, className = '', ...rest
   if (!fotografId || hata) {
     return (
       <div className={`foto-yer-tutucu ${className}`} role="img" aria-label={hata ? 'Fotoğraf yüklenemedi' : 'Fotoğraf yok'}>
-        <span aria-hidden="true">📷</span>
+        <Ikon ad="kamera" boyut={30} />
       </div>
     );
   }
@@ -106,6 +107,44 @@ export function KorumaliRota({ children, yonetici = false }) {
   }
   if (yonetici && !yoneticiMi) return <Navigate to="/" replace />;
   return children;
+}
+
+const SUREC_ADIMLARI = [
+  { no: 1, baslik: 'Bildir', aciklama: 'Kaybettiğini ya da bulduğunu ilan ver.' },
+  { no: 2, baslik: 'Eşleşme', aciklama: 'Sistem otomatik eşleştirir, sana bildirim ve e-posta gider.' },
+  { no: 3, baslik: '"Bu benim"', aciklama: 'Eşyayı tarif et; bulan kişi gizli ayrıntıyla karşılaştırıp onaylar.' },
+  { no: 4, baslik: 'Teslim', aciklama: 'Buluşup tek kullanımlık kodla ya da kampüs güvenliğinden teslim alırsın.' }
+];
+
+/**
+ * Ana sayfada sistemin uçtan uca nasıl işlediğini özetleyen, her zaman görünen akış şeridi.
+ * Amaç: "kayıp bildir / buldum de / nereye teslim edeceğim / kim denetliyor" sorularını
+ * kullanıcı site içinde dolaşmadan, ilk bakışta görsün.
+ */
+export function SurecSeridi() {
+  return (
+    <section className="card card-body mb-4 bg-primary-subtle border-primary-subtle" aria-labelledby="surec-baslik">
+      <h2 id="surec-baslik" className="h5 mb-3">KampüsBul nasıl çalışır?</h2>
+      <ol className="row g-3 list-unstyled mb-0">
+        {SUREC_ADIMLARI.map((a) => (
+          <li key={a.no} className="col-6 col-md-3">
+            <div className="d-flex align-items-start gap-2 h-100">
+              <span className="surec-no" aria-hidden="true">{a.no}</span>
+              <div>
+                <div className="fw-semibold small">{a.baslik}</div>
+                <div className="small text-body-secondary">{a.aciklama}</div>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p className="small mb-0 mt-3">
+        Proje ekibi her ilanı ve kullanıcı bildirimini <strong>yönetici panelinden</strong> düzenli takip eder; uygunsuz ilanlar kaldırılır,
+        şüpheli hesaplar askıya alınır.
+        {' '}<Link to="/nasil-kullanilir">Ayrıntılı anlatım →</Link>
+      </p>
+    </section>
+  );
 }
 
 /**
@@ -156,15 +195,15 @@ export function BuyukGorselKatmani({ children, baslik, onKapat }) {
   return (
     <div
       className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
-      style={{ background: 'rgba(0,0,0,.85)', zIndex: 1080 }}
+      style={{ background: 'rgba(20, 30, 56, .88)', backdropFilter: 'blur(4px)', zIndex: 1080 }}
       role="dialog" aria-modal="true" aria-label={baslik || 'Büyütülmüş fotoğraf'}
       onClick={onKapat}
     >
       <button
-        ref={kapatRef} type="button" className="btn btn-light position-fixed top-0 end-0 m-3"
+        ref={kapatRef} type="button" className="btn btn-light position-fixed top-0 end-0 m-3 d-inline-flex align-items-center gap-1"
         style={{ zIndex: 1081 }} onClick={onKapat} aria-label="Fotoğrafı kapat"
       >
-        Kapat ✕
+        <Ikon ad="kapat" boyut={16} /> Kapat
       </button>
       <div onClick={(e) => e.stopPropagation()} style={{ maxWidth: '95vw', maxHeight: '90vh' }}>
         {children}

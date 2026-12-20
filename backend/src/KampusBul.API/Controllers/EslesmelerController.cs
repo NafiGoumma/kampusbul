@@ -186,6 +186,11 @@ public class YoneticiController : ControllerBase
         return NoContent();
     }
 
+    /// <summary>Öğrenci numarası, ad ya da soyadla hesap arama (askıya alma ekranında kullanıcı bulmak için).</summary>
+    [HttpGet("kullanicilar")]
+    public Task<IReadOnlyList<KullaniciAramaDto>> Kullanicilar([FromQuery] string? q, [FromServices] IHesapServisi hesap, CancellationToken ct) =>
+        hesap.KullanicilariAraAsync(q, ct);
+
     [HttpGet("kullanicilar/askidakiler")]
     public Task<IReadOnlyList<AskidakiHesapDto>> Askidakiler([FromServices] IHesapServisi hesap, CancellationToken ct) =>
         hesap.AskidakilerAsync(ct);

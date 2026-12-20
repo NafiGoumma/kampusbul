@@ -4,6 +4,23 @@ import { kimlikApi } from '../api/hizmetler';
 import { useOturum } from '../baglam/OturumBaglami';
 import { SayfaBasligi, SifreAlani, Uyari } from '../bilesenler/Ortak';
 import { hataMetni, IZINLI_ALAN_ADI, ogrenciEpostasiMi, sifreHatalari } from '../yardimcilar/bicim';
+import { Ikon } from '../bilesenler/Ikon';
+
+/** Giriş/kayıt sayfalarında geniş ekranda görünen marka paneli (süs; sayfa içeriği formdadır). */
+function KimlikPaneli() {
+  return (
+    <aside className="col-lg-5 d-none d-lg-block kimlik-panel" aria-hidden="true">
+      <img src="/selcuk-logo.png" alt="" width="72" height="72" className="selcuk-logo selcuk-logo-panel" />
+      <p className="kimlik-panel-ust">Selçuk Üniversitesi öğrencileri için</p>
+      <p className="kimlik-panel-baslik">Kaybolan her şeyin kampüste bir yolu vardır.</p>
+      <ul className="kimlik-panel-liste">
+        <li><Ikon ad="bulunan" boyut={20} /> Kayıp ve bulunan ilanlar otomatik eşleşir</li>
+        <li><Ikon ad="kalkan" boyut={20} /> Telefon paylaşmadan, site içi güvenli mesajlaşma</li>
+        <li><Ikon ad="kitap" boyut={20} /> Tek kullanımlık kodla güvenli teslim</li>
+      </ul>
+    </aside>
+  );
+}
 
 export function GirisSayfasi() {
   const { giris, girisYapti, cikisBilgisi } = useOturum();
@@ -45,7 +62,8 @@ export function GirisSayfasi() {
   }
 
   return (
-    <div className="row justify-content-center">
+    <div className="row justify-content-center align-items-center g-4 kimlik-satir">
+      <KimlikPaneli />
       <div className="col-12 col-sm-10 col-md-7 col-lg-5">
         <SayfaBasligi alt="Kayıp eşyanı bul, bulduğun eşyayı sahibine ulaştır.">Giriş yap</SayfaBasligi>
         <p className="small"><Link to="/nasil-kullanilir">KampüsBul nasıl çalışır?</Link></p>
@@ -153,7 +171,8 @@ export function KayitSayfasi() {
   );
 
   return (
-    <div className="row justify-content-center">
+    <div className="row justify-content-center align-items-center g-4 kimlik-satir">
+      <KimlikPaneli />
       <div className="col-12 col-md-9 col-lg-6">
         <SayfaBasligi alt="Yalnızca Selçuk Üniversitesi öğrenci e-postasıyla kayıt olunabilir.">Kayıt ol</SayfaBasligi>
         <Uyari>{hata}</Uyari>
