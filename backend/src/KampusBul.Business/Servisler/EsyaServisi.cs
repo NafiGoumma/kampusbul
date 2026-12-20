@@ -23,6 +23,8 @@ public interface IEsyaServisi
     Task<EsyaDetayDto> GuvenligeBirakAsync(int kullaniciId, int esyaId, CancellationToken ct = default);
     /// <summary>İlan sahibi: Açık / Eşleşme Bulundu ilanını kapatır (ör. eşyasını kendisi buldu) → Kapatıldı.</summary>
     Task<EsyaDetayDto> KapatAsync(int kullaniciId, int esyaId, string neden, CancellationToken ct = default);
+    /// <summary>İlan sahibi: başlık, açıklama, renk/marka, gizli ayrıntı ve harita konumunu düzenler (yazım hatası / eksik bilgi).</summary>
+    Task<EsyaDetayDto> DuzenleAsync(int kullaniciId, int esyaId, EsyaDuzenleDto dto, CancellationToken ct = default);
     Task<IReadOnlyList<SozlukOgesiDto>> KategorilerAsync(CancellationToken ct = default);
     Task<IReadOnlyList<SozlukOgesiDto>> KonumlarAsync(CancellationToken ct = default);
 }
@@ -86,6 +88,11 @@ public sealed class EsyaServisi : IEsyaServisi
         foreach (var f in fotograflar)
             islenmis.Add(await _fotografIsleyici.IsleAsync(f.Icerik, f.Uzunluk, ct));
 
+        // Haritadan konum: yalnızca ikisi birden gelirse kaydedilir (tek koordinat anlamsızdır).
+        var haritaKonumuTam = dto.Enlem.HasValue && dto.Boylam.HasValue;
+        double? enlem = haritaKonumuTam ? dto.Enlem : null;
+        double? boylam = haritaKonumuTam ? dto.Boylam : null;
+
         var simdi = _saat.GetUtcNow().UtcDateTime;
         var esya = new Esya
         {
@@ -96,6 +103,8 @@ public sealed class EsyaServisi : IEsyaServisi
             Marka = IstegeBagliMetin(dto.Marka),
             KategoriId = dto.KategoriId,
             KonumId = dto.KonumId,
+            Enlem = enlem,
+            Boylam = boylam,
             OlayTarihi = dto.OlayTarihi,
             GizliAyrinti = gizli is null ? null : TelefonMaskeleyici.Maskele(gizli),
             Durum = EsyaDurumu.Acik,
@@ -186,6 +195,7 @@ public sealed class EsyaServisi : IEsyaServisi
             e.Id, e.Tur, e.Baslik, e.Aciklama, e.Renk, e.Marka,
             e.KategoriId, e.Kategori?.Ad ?? string.Empty,
             e.KonumId, e.Konum?.Ad ?? string.Empty,
+            e.Enlem, e.Boylam,
             e.OlayTarihi, e.Durum, Etiketler.Durum(e.Tur, e.Durum),
             e.OlusturmaTarihi, e.OlusturmaTarihi.AddDays(_ayar.GecerlilikGun),
             e.Fotograflar.OrderBy(f => f.Sira).Select(f => f.Id).ToList(),
@@ -194,6 +204,7 @@ public sealed class EsyaServisi : IEsyaServisi
             e.GuvenligeBirakildi, e.GuvenligeBirakmaTarihi,
             benim && GuvenligeBirakilabilirMi(e),
             benim && KapatilabilirMi(e),
+            benim && DuzenlenebilirMi(e),
             (benim || yonetici) ? e.KapatmaNedeni : null);
     }
 
@@ -202,6 +213,41 @@ public sealed class EsyaServisi : IEsyaServisi
         string.IsNullOrWhiteSpace(metin) ? null : TelefonMaskeleyici.Maskele(metin.Trim());
 
     private static bool KapatilabilirMi(Esya e) => e.Durum is EsyaDurumu.Acik or EsyaDurumu.EslesmeBulundu;
+
+    // Sahiplik doğrulandıktan sonra düzenlemeye kapalıdır: gizli ayrıntı artık doğrulamada kullanılmış olabilir.
+    private static bool DuzenlenebilirMi(Esya e) => !e.YayindanKaldirildi && KapatilabilirMi(e);
+
+    public async Task<EsyaDetayDto> DuzenleAsync(int kullaniciId, int esyaId, EsyaDuzenleDto dto, CancellationToken ct = default)
+    {
+        var e = await _uow.Esyalar.Sorgu().FirstOrDefaultAsync(x => x.Id == esyaId, ct)
+                ?? throw new BulunamadiHatasi("İlan bulunamadı.");
+        if (e.KullaniciId != kullaniciId) throw new YetkiHatasi("İlanı yalnızca sahibi düzenleyebilir.");
+        if (!DuzenlenebilirMi(e)) throw new IsKuraliHatasi("Bu ilan artık düzenlenemez.", cakisma: true);
+
+        string? gizli = e.GizliAyrinti;
+        if (e.Tur == EsyaTuru.Bulunan)
+        {
+            var yeniGizli = dto.GizliAyrinti?.Trim();
+            if (string.IsNullOrWhiteSpace(yeniGizli) || yeniGizli.Length < 3)
+                throw new IsKuraliHatasi("Bulunan eşya için ilanda görünmeyecek bir gizli ayırt edici bilgi girmelisiniz.");
+            gizli = TelefonMaskeleyici.Maskele(yeniGizli);
+        }
+
+        var haritaKonumuTam = dto.Enlem.HasValue && dto.Boylam.HasValue;
+
+        e.Baslik = TelefonMaskeleyici.Maskele(dto.Baslik.Trim());
+        e.Aciklama = TelefonMaskeleyici.Maskele(dto.Aciklama.Trim());
+        e.Renk = IstegeBagliMetin(dto.Renk);
+        e.Marka = IstegeBagliMetin(dto.Marka);
+        e.GizliAyrinti = gizli;
+        e.Enlem = haritaKonumuTam ? dto.Enlem : null;
+        e.Boylam = haritaKonumuTam ? dto.Boylam : null;
+        e.GuncellemeTarihi = _saat.GetUtcNow().UtcDateTime;
+
+        await _uow.KaydetAsync(ct);
+        _log.LogInformation("İlan {Id} sahibi tarafından düzenlendi.", e.Id);
+        return await DetayAsync(kullaniciId, esyaId, yonetici: false, ct);
+    }
 
     public async Task<EsyaDetayDto> KapatAsync(int kullaniciId, int esyaId, string neden, CancellationToken ct = default)
     {

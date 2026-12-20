@@ -30,7 +30,7 @@ Ana sayfada etkin ilanlar listelenir. Anahtar kelime, tür (kayıp/bulunan), kat
 
 ### 3. Eşyamı kaybettim
 
-1. **İlan ver → Eşyamı kaybettim**: kategoriyi, kaybettiğin yeri ve günü seç; kısa bir açıklama yaz. İstersen **renk** ve **marka/model** de ekle; aramada bunlar da taranır. Fotoğraf isteğe bağlıdır.
+1. **İlan ver → Eşyamı kaybettim**: kategoriyi, kaybettiğin yeri ve günü seç; kısa bir açıklama yaz. İstersen **renk** ve **marka/model** de ekle; aramada bunlar da taranır. Fotoğraf isteğe bağlıdır. İstersen konumu haritada da işaretleyebilir ya da **Bulunduğum konumu kullan** ile tarayıcı konumunu ekleyebilirsin (isteğe bağlı; harita OpenStreetMap'tendir, hesap gerektirmez ve eşleştirmeyi etkilemez, yalnızca ilanı daha net gösterir).
 2. Aynı kategori ve konumda, en fazla ±3 gün farkla bir **bulunan eşya** kaydedilirse sana site içi bildirim ve e-posta gelir.
 3. **Eşleşmeler** sayfasında eşleşmeyi aç ve **Bu benim** de. Eşyanı yalnızca sahibinin bilebileceği bir ayrıntıyla tarif et.
    Listede gördüğün bulunan bir ilanın sayfasından da doğrudan "Bu benim" diyebilirsin.
@@ -40,7 +40,7 @@ Bir eşya için en fazla 2 talebin reddedilebilir. Bu sınır, tahmin yoluyla sa
 
 ### 4. Bir eşya buldum
 
-1. **İlan ver → Bir eşya buldum**: en az bir **fotoğraf** ekle (zorunlu). Fotoğrafta kart numarası, kimlik bilgisi ya da yüz varsa kapat. Fotoğrafın konum (EXIF) bilgisi sunucuda otomatik silinir.
+1. **İlan ver → Bir eşya buldum**: en az bir **fotoğraf** ekle (zorunlu). Fotoğrafta kart numarası, kimlik bilgisi ya da yüz varsa kapat. Fotoğrafın konum (EXIF) bilgisi sunucuda otomatik silinir. Bulduğun yeri haritada işaretlersen ilan daha kolay bulunur.
 2. **Gizli ayırt edici bilgi** alanına ilanda görünmeyen bir ayrıntı yaz. Bu bilgiyi yalnızca sen görürsün. Renk ve marka/model alanları ise herkese görünür; doğrulama için sakladığın ayrıntıyı oraya yazma.
 3. Biri "Bu benim" dediğinde tarifi, kaydettiğin gizli ayrıntıyla karşılaştır. Uyuşuyorsa **Onayla**, uyuşmuyorsa **Reddet**.
 
@@ -68,19 +68,25 @@ Kod 72 saat geçerlidir. 5 hatalı denemede iptal olur; sahibi yeni kod oluştur
 |---|---|
 | ![Teslim kodu](gorseller/04-teslim-kodu-mobil.png) | ![Güvenlikten teslim](gorseller/05-guvenlikten-teslim-mobil.png) |
 
-### 6. İlanı kapatma ve süre dolumu
+### 6. İlan düzenleme
+
+İlan sayfanda **✏️ İlanı düzenle** ile başlık, açıklama, renk/marka, (bulunan eşyada) gizli ayırt edici bilgi ve harita
+konumunu sonradan değiştirebilirsin (ör. yazım hatası, unutulan ayrıntı). Tür, kategori, konum ve tarih değişmez; bunlar
+eşleştirmeyi etkilediği için ilanı kapatıp yeniden vermen gerekir. Sahiplik doğrulandıktan sonra ilan düzenlenemez.
+
+### 7. İlanı kapatma ve süre dolumu
 
 - Eşyanı kendin bulduysan ya da ilan artık gerekmiyorsa ilan sayfasındaki **İlanı kapat** ile bir neden seçerek kapatabilirsin. Sahiplik doğrulanmış bir ilan, önce onay geri alınmadan kapatılamaz.
 - Sahibi çıkmayan ilanlar **60 gün** sonra otomatik kapanır ("Süresi Doldu"). Bulunan eşyalar için bulan kişiye eşyayı kampüs güvenliğine ya da kolluğa teslim edebileceği hatırlatılır.
 
-### 7. Güvenlik ve sorun bildirme
+### 8. Güvenlik ve sorun bildirme
 
 - **Karşı tarafı bildir:** Eşleşme sayfasındaki "Bir sorun mu var?" bölümünden karşı tarafı yöneticiye bildirebilirsin.
 - **Engelle:** Aynı bölümden eşleşmeyi kapatırsın ve mesajlaşma sona erer. Bulan kişi engellediyse aynı öğrenci o eşyaya yeniden talep açamaz.
 - **Uygunsuz ilan bildir:** İlan sayfasındaki bağlantıyla uygunsuz bir ilanı yöneticiye iletebilirsin.
 - **Acil durum:** Kampüs güvenliğine ya da 112'ye başvur.
 
-### 8. Hesabım ve kişisel veriler
+### 9. Hesabım ve kişisel veriler
 
 Menüde adına tıklayınca **Hesabım** sayfası açılır. **Hesabımı sil** ile KVKK silme hakkını kullanabilirsin. İşlem şifreyle onaylanır.
 
@@ -107,7 +113,7 @@ Yönetici hesabı ilk yayında `YoneticiTohum__Eposta` / `YoneticiTohum__Sifre` 
 | **İstatistikler** | Etki ölçütleri. Sahibine ulaşma oranı (hedef %50+), ortalama teslim süresi (hedef 3 günden az), kayıtlı öğrenci (hedef 100+) ve toplam ilan (hedef 40+) gösterilir. Ayrıca aylık ilanlar ile durum, kategori ve konum dağılımları vardır. Her grafik "Tablo olarak göster" ile tablo hâlinde de açılır; rapora alınabilir. |
 | **İlan denetimi** | "Uygunsuz ilan bildir" şikâyetleri burada listelenir. Bir ilan **Uygun** bulunabilir, neden yazılarak **Yayından kaldırılabilir** ya da **Yeniden yayınlanabilir**. İlan sahibinin hesabı buradan askıya alınabilir. |
 | **Kullanıcı bildirimleri** | Eşleşmelerde öğrencilerin birbirini bildirmesi burada görünür; bildiren ve bildirilen öğrenci numarasıyla listelenir. Bildirim **İncelendi** olarak işaretlenebilir, eşleşme kapatılabilir ya da bildirilen hesap askıya alınabilir. |
-| **Hesaplar** | Öğrenci numarası ve neden girilerek hesap **askıya alınır**. Askıdaki kişi giriş yapamaz ve açık oturumu hemen düşer; kişiye bildirim ve e-posta gider. **Askıdan çıkar** ile hesap yeniden açılır. Yönetici hesapları askıya alınamaz. |
+| **Hesaplar** | Üstteki arama kutusuna ad, soyad ya da öğrenci numarası yazarak hesap bulunur (sonuçta askıda/yönetici durumu da görünür); bir sonuca tıklamak öğrenci numarasını aşağıdaki forma otomatik doldurur. Numara ve neden girilerek hesap **askıya alınır**. Askıdaki kişi giriş yapamaz ve açık oturumu hemen düşer; kişiye bildirim ve e-posta gider. **Askıdan çıkar** ile hesap yeniden açılır. Yönetici hesapları askıya alınamaz. |
 
 ![İstatistikler](gorseller/06-yonetici-istatistik.png)
 

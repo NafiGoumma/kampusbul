@@ -130,6 +130,10 @@ public class EsyalarController : ControllerBase
     [HttpPost("{id:int}/kapat")]
     public Task<EsyaDetayDto> Kapat(int id, IlanKapatDto dto, CancellationToken ct) => _esya.KapatAsync(User.KullaniciId(), id, dto.Neden, ct);
 
+    /// <summary>İlan sahibi: başlık, açıklama, renk/marka, gizli ayrıntı ve harita konumunu düzenler (tür/kategori/konum/tarih değişmez).</summary>
+    [HttpPut("{id:int}")]
+    public Task<EsyaDetayDto> Duzenle(int id, EsyaDuzenleDto dto, CancellationToken ct) => _esya.DuzenleAsync(User.KullaniciId(), id, dto, ct);
+
     /// <summary>"Uygunsuz ilan bildir": yönetici incelemesine düşer.</summary>
     [HttpPost("{id:int}/sikayet")]
     public async Task<ActionResult<MesajYanitiDto>> Sikayet(int id, SikayetDto dto, CancellationToken ct)

@@ -1,5 +1,10 @@
 # KampüsBul – Web Tabanlı Üniversite Kayıp Eşya Sistemi
 
+[![CI](https://github.com/NafiGoumma/kampusbul/actions/workflows/ci.yml/badge.svg)](https://github.com/NafiGoumma/kampusbul/actions/workflows/ci.yml)
+[![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-blue.svg)](LICENSE)
+
+**Canlı sürüm:** https://kampusbul.azurewebsites.net (pilot; kayıt yalnızca `@ogr.selcuk.edu.tr` adresiyle)
+
 > Topluma Hizmet Uygulamaları · T.C. Selçuk Üniversitesi Teknoloji Fakültesi · Bilgisayar Mühendisliği Bölümü
 > Danışman: Prof. Dr. Nurettin Doğan
 >
@@ -20,7 +25,7 @@ Kayıp / Bulundu Kaydı → Eşleşme Bulundu → Sahiplik Doğrulandı → Tesl
 
 | Adım | Sistemde nasıl çalışır |
 |---|---|
-| Kayıt | Kaybeden ilan verir (fotoğraf isteğe bağlı). Bulan kişi **fotoğrafla** (zorunlu) "Bulunan Eşya" kaydı açar ve ilanda görünmeyen **gizli ayırt edici bilgi** girer. |
+| Kayıt | Kaybeden ilan verir (fotoğraf isteğe bağlı). Bulan kişi **fotoğrafla** (zorunlu) "Bulunan Eşya" kaydı açar ve ilanda görünmeyen **gizli ayırt edici bilgi** girer. Her iki durumda da konum, sabit listeden seçilir; isteğe bağlı olarak **haritada da işaretlenebilir** (OpenStreetMap, hesap/API anahtarı gerekmez; yalnızca gösterim içindir, eşleştirmeyi etkilemez). |
 | Eşleştirme | **Aynı kategori + aynı konum + olay tarihleri arasında en fazla ±3 gün.** Kaybedene site içi bildirim ve e-posta gider. |
 | Doğrulama | Kaybeden "Bu benim" diyerek eşyayı tarif eder. Bulan kişi tarifi kendi girdiği gizli ayrıntıyla karşılaştırıp onaylar ya da reddeder. Bir eşya için en fazla 2 talep reddedilebilir (tahmin denemesine karşı). |
 | Teslim | Taraflar telefon numarası paylaşmadan site içi mesajlaşır. Kaybeden **tek kullanımlık teslim kodunu** oluşturur ve buluşmada söyler. Bulan kişi kartta adı kontrol edip kodu girer, teslim kayda geçer. |
@@ -39,13 +44,14 @@ Kayıp / Bulundu Kaydı → Eşleşme Bulundu → Sahiplik Doğrulandı → Tesl
 - [Konum listesi](docs/KONUMLAR.md): pilot alan konumları, kaynakları ve yerinde doğrulama listesi.
 - [Ekran tasarımları](docs/EKRAN_TASARIMLARI.md): uygulamanın bütün ekranları (Figma taslağı yerine).
 - [Güvenlik testi raporu](docs/GUVENLIK_TESTI.md): bağımlılık taraması, 48 saldırı senaryosu ve OWASP ZAP sonuçları.
+- [Güvenlik politikası](SECURITY.md): açık bulursanız nasıl bildirirsiniz.
 - **API:** Geliştirmede Swagger arayüzü `/swagger`, OpenAPI belgesi `/openapi/v1.json` adresindedir.
 - **QR afiş:** Yönetici panelinden yazdırılabilir A4 duyuru afişi (`/yonetici/afis`) açılır.
 
 ## Mimari
 
 ```
-frontend/  React 19 + Vite · React Router · Axios · Bootstrap 5 · Chart.js
+frontend/  React 19 + Vite · React Router · Axios · Bootstrap 5 · Chart.js · Leaflet (OpenStreetMap)
    │  HTTPS + JWT (Authorization: Bearer)
    ▼
 backend/   ASP.NET Core Web API (.NET 10 LTS, C#) · OpenAPI + Swagger UI
@@ -123,7 +129,7 @@ npm run dev        # http://localhost:5173  (/api istekleri https://localhost:72
 ### 3. Testler
 
 ```powershell
-cd backend;  dotnet test     # 139 test: kurallar, durum geçişleri, teslim akışı, kampüs güvenliği, bildir/engelle, ilan kapatma, askıya alma, hesap silme, 60 gün, EXIF, kilitleme, şifre sıfırlama, renk/marka, API
+cd backend;  dotnet test     # 151 test: kurallar, durum geçişleri, teslim akışı, kampüs güvenliği, bildir/engelle, ilan kapatma ve düzenleme, askıya alma, hesap silme, 60 gün, EXIF, kilitleme, şifre sıfırlama, renk/marka, güvenlik başlıkları, API
 cd frontend; npm test        # 24 test: biçim yardımcıları, erişim yönlendirmesi, kayıt / şifre sıfırlama / hesap silme / ilan formları
 ```
 
@@ -162,7 +168,7 @@ pwsh ./scripts/azure-paket.ps1      # ön yüz + testler + API (linux-x64) → .
 
 Adım adım kurulum (kaynak oluşturma, ayarlar, yükleme, kontrol listesi, proje sonu silme): **[docs/AZURE_YAYIN.md](docs/AZURE_YAYIN.md)**.
 
-Depo GitHub'a yüklenince `.github/workflows/ci.yml` her push'ta testleri çalıştırır. İstenirse Azure'a elle tetiklenen yayın da yapar.
+`.github/workflows/ci.yml` her push'ta ve PR'da şunları yapar: arka uç ve ön yüz testleri, NuGet ve npm güvenlik açığı denetimi (açık varsa derleme kırılır), ön yüz derlemesi ve yayın paketi. Azure'a yayın Actions sekmesinden elle tetiklenir ([AZURE_YAYIN.md, 8. bölüm](docs/AZURE_YAYIN.md#8-github-actions-ile-yayın-isteğe-bağlı)). Dependabot bağımlılıkları haftalık denetler.
 
 ### HTTPS (yayın)
 

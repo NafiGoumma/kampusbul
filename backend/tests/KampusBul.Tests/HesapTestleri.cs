@@ -86,7 +86,8 @@ public class HesapTestleri : IAsyncLifetime
 
         // b) Silinenin fotoğraflı bulunan ilanı + ona gelen açık talep + mesaj
         var benimBulunan = await _o.IlanVerAsync(silinen, EsyaTuru.Bulunan, kategoriId: 6, gizli: "Sapında kişisel bir not var",
-            renk: "Lacivert", marka: "Örnek Marka");
+            renk: "Lacivert", marka: "Örnek Marka", enlem: 37.9975, boylam: 32.5085);
+        Assert.NotNull(benimBulunan.Enlem);
         var gelenTalep = await Calistir(sp => sp.GetRequiredService<ISahiplikServisi>().TalepOlusturAsync(diger,
             new SahiplikTalebiDto { BulunanEsyaId = benimBulunan.Id, Aciklama = "Mavi bir şemsiye, sapı siyah" }));
         await Calistir(sp => sp.GetRequiredService<IMesajServisi>().GonderAsync(silinen, gelenTalep.Id, "Kişisel bilgi içeren bir mesaj"));
@@ -120,6 +121,8 @@ public class HesapTestleri : IAsyncLifetime
         Assert.Null(ilan.GizliAyrinti);
         Assert.Null(ilan.Renk);
         Assert.Null(ilan.Marka);
+        Assert.Null(ilan.Enlem);
+        Assert.Null(ilan.Boylam);
         Assert.Equal(0, await _o.DbAsync(db => db.EsyaFotograflari.CountAsync(f => f.EsyaId == benimBulunan.Id)));
         var depo = _o.Saglayici.GetRequiredService<KampusBul.Business.Altyapi.IDosyaDeposu>();
         Assert.All(dosyalar, d => Assert.Null(depo.Ac(d)));
@@ -149,4 +152,44 @@ public class HesapTestleri : IAsyncLifetime
         var y = await _o.KullaniciEkleAsync(yonetici: true);
         await Assert.ThrowsAsync<IsKuraliHatasi>(() => Hesap(h => h.HesabimiSilAsync(y, "Test1234")));
     }
+
+    // ------------------------------------------------------------------ Kullanıcı arama (yönetici: askıya alma ekranı)
+
+    [Fact]
+    public async Task KullaniciArama_OgrenciNoVeyaAdSoyadlaBulur_AskidaVeYoneticiDurumunuGosterir()
+    {
+        var yonetici = await _o.KullaniciEkleAsync(yonetici: true);
+        var askidaki = await _o.KullaniciEkleAsync();
+        var etkin = await _o.KullaniciEkleAsync();
+        var (_, askidakiNo) = await Bilgi(askidaki);
+        var (_, etkinNo) = await Bilgi(etkin);
+        await Hesap(h => h.AskiyaAlAsync(yonetici, askidakiNo, "Test amaçlı"));
+
+        var numarayla = await Hesap2(h => h.KullanicilariAraAsync(etkinNo));
+        var sonuc = Assert.Single(numarayla);
+        Assert.Equal(etkinNo, sonuc.OgrenciNo);
+        Assert.False(sonuc.AskidaMi);
+        Assert.False(sonuc.YoneticiMi);
+
+        var adla = await Hesap2(h => h.KullanicilariAraAsync("Öğrenci"));
+        Assert.True(adla.Count >= 2); // soyadları "ÖğrenciN" olan test kullanıcıları
+        Assert.Contains(adla, k => k.OgrenciNo == askidakiNo && k.AskidaMi);
+
+        var yoneticiNo = (await Bilgi(yonetici)).No;
+        var yoneticiIcin = await Hesap2(h => h.KullanicilariAraAsync(yoneticiNo));
+        Assert.True(Assert.Single(yoneticiIcin).YoneticiMi);
+    }
+
+    [Fact]
+    public async Task KullaniciArama_SilinmisHesabiGetirmez()
+    {
+        var silinen = await _o.KullaniciEkleAsync();
+        var (_, no) = await Bilgi(silinen);
+        await Hesap(h => h.HesabimiSilAsync(silinen, "Test1234"));
+
+        var sonuc = await Hesap2(h => h.KullanicilariAraAsync(no));
+        Assert.Empty(sonuc);
+    }
+
+    private Task<T> Hesap2<T>(Func<IHesapServisi, Task<T>> f) => _o.CalistirAsync(sp => f(sp.GetRequiredService<IHesapServisi>()));
 }

@@ -3,14 +3,24 @@ import { Link, Route, Routes } from 'react-router-dom';
 import { KorumaliRota, SayfaBasligi, Yukleniyor } from './bilesenler/Ortak';
 import Yerlesim from './bilesenler/Yerlesim';
 import {
-  BildirimlerSayfasi, EslesmeDetaySayfasi, EslesmelerSayfasi, MesajDetaySayfasi, MesajlarSayfasi, TeslimKoduSayfasi
-} from './sayfalar/EslesmeSayfalari';
-import { IlanDetaySayfasi, IlanlarimSayfasi, IlanListesiSayfasi, IlanVerSayfasi } from './sayfalar/IlanSayfalari';
-import {
   EpostaDogrulaSayfasi, GirisSayfasi, KayitSayfasi, KvkkSayfasi, SifremiUnuttumSayfasi, SifreSifirlaSayfasi
 } from './sayfalar/KimlikSayfalari';
-import HesabimSayfasi from './sayfalar/HesabimSayfasi';
-import NasilKullanilirSayfasi from './sayfalar/NasilKullanilirSayfasi';
+// Ağır sayfalar (harita, eşleşme, yönetici) ayrı parçalar olarak yüklenir.
+const adli = (yukle, ad) => lazy(() => yukle().then((m) => ({ default: m[ad] })));
+const ilan = () => import('./sayfalar/IlanSayfalari');
+const eslesme = () => import('./sayfalar/EslesmeSayfalari');
+const IlanDetaySayfasi = adli(ilan, 'IlanDetaySayfasi');
+const IlanlarimSayfasi = adli(ilan, 'IlanlarimSayfasi');
+const IlanListesiSayfasi = adli(ilan, 'IlanListesiSayfasi');
+const IlanVerSayfasi = adli(ilan, 'IlanVerSayfasi');
+const BildirimlerSayfasi = adli(eslesme, 'BildirimlerSayfasi');
+const EslesmeDetaySayfasi = adli(eslesme, 'EslesmeDetaySayfasi');
+const EslesmelerSayfasi = adli(eslesme, 'EslesmelerSayfasi');
+const MesajDetaySayfasi = adli(eslesme, 'MesajDetaySayfasi');
+const MesajlarSayfasi = adli(eslesme, 'MesajlarSayfasi');
+const TeslimKoduSayfasi = adli(eslesme, 'TeslimKoduSayfasi');
+const HesabimSayfasi = lazy(() => import('./sayfalar/HesabimSayfasi'));
+const NasilKullanilirSayfasi = lazy(() => import('./sayfalar/NasilKullanilirSayfasi'));
 // Chart.js yalnızca yönetici paneline gerekir: ayrı parça olarak yüklenir.
 const YoneticiSayfasi = lazy(() => import('./sayfalar/YoneticiSayfasi'));
 const AfisSayfasi = lazy(() => import('./sayfalar/AfisSayfasi'));
@@ -28,6 +38,7 @@ const korumali = (oge, yonetici = false) => <KorumaliRota yonetici={yonetici}>{o
 
 export default function App() {
   return (
+    <Suspense fallback={<Yukleniyor />}>
     <Routes>
       <Route element={<Yerlesim />}>
         <Route path="/giris" element={<GirisSayfasi />} />
@@ -55,5 +66,6 @@ export default function App() {
         <Route path="*" element={<BulunamadiSayfasi />} />
       </Route>
     </Routes>
+    </Suspense>
   );
 }

@@ -55,7 +55,7 @@ public class UygulamaAyarlari
     public string OnYuzAdresi { get; set; } = "https://localhost:5173";
     /// <summary>Kayıt yalnızca bu alan adıyla yapılabilir (rehber: @ogr.selcuk.edu.tr).</summary>
     public string IzinliEpostaAlanAdi { get; set; } = "ogr.selcuk.edu.tr";
-    public string KvkkMetinSurumu { get; set; } = "1.0";
+    public string KvkkMetinSurumu { get; set; } = "1.1";
 }
 
 /// <summary>appsettings.json → "Depolama" bölümü.</summary>

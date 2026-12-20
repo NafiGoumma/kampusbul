@@ -288,6 +288,31 @@ public class ApiTestleri : IClassFixture<KampusBulApiFabrikasi>
         Assert.Equal("same-origin", y.Headers.GetValues("Cross-Origin-Opener-Policy").Single());
         Assert.Equal("same-origin", y.Headers.GetValues("Cross-Origin-Resource-Policy").Single());
         Assert.Equal("require-corp", y.Headers.GetValues("Cross-Origin-Embedder-Policy").Single());
+        Assert.Equal(GuvenlikBasliklariMiddleware.IzinPolitikasi, y.Headers.GetValues("Permissions-Policy").Single());
+    }
+
+    [Fact]
+    public void OnYuzCsp_HaritaKarolarinaVeKonumDugmesineIzinVerir()
+    {
+        // Harita.jsx karoları bu adresten yükler; izin verilmezse harita yayında (Docker/Azure) boş görünür.
+        Assert.Contains("https://tile.openstreetmap.org", GuvenlikBasliklariMiddleware.OnYuzCsp);
+        // "Bulunduğum konumu kullan" düğmesi: geolocation=() olursa tarayıcı konum servisini tamamen kapatır.
+        Assert.Contains("geolocation=(self)", GuvenlikBasliklariMiddleware.IzinPolitikasi);
+        Assert.Contains("camera=()", GuvenlikBasliklariMiddleware.IzinPolitikasi);
+    }
+
+    [Fact]
+    public void NginxBasliklari_ApiIleAyni()
+    {
+        // Docker yayınında başlıkları nginx, tek uygulama (Azure) yayınında API verir: ikisi ayrışmamalı.
+        var dizin = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dizin is not null && !File.Exists(Path.Combine(dizin.FullName, "frontend", "nginx.conf")))
+            dizin = dizin.Parent;
+        Assert.NotNull(dizin);
+        var nginx = File.ReadAllText(Path.Combine(dizin!.FullName, "frontend", "nginx.conf"));
+
+        Assert.Contains($"add_header Content-Security-Policy \"{GuvenlikBasliklariMiddleware.OnYuzCsp}\"", nginx);
+        Assert.Contains($"add_header Permissions-Policy \"{GuvenlikBasliklariMiddleware.IzinPolitikasi}\"", nginx);
     }
 
     [Fact]

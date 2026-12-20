@@ -223,6 +223,62 @@ function KullaniciBildirimleri({ onAskiyaAl }) {
   );
 }
 
+/** Öğrenci numarası ezbere bilinmediğinde ad/soyat/numarayla hesap aramak için. */
+function KullaniciArama({ onSec }) {
+  const [q, setQ] = useState('');
+  const [sonuclar, setSonuclar] = useState(null);
+  const [hata, setHata] = useState('');
+  const [araniyor, setAraniyor] = useState(false);
+
+  useEffect(() => {
+    let iptal = false;
+    setAraniyor(true);
+    const zamanlayici = setTimeout(() => {
+      yoneticiApi.kullanicilariAra(q.trim())
+        .then((r) => { if (!iptal) { setSonuclar(r); setHata(''); } })
+        .catch((h) => { if (!iptal) setHata(hataMetni(h)); })
+        .finally(() => { if (!iptal) setAraniyor(false); });
+    }, 300);
+    return () => { iptal = true; clearTimeout(zamanlayici); };
+  }, [q]);
+
+  return (
+    <div className="mb-4">
+      <label htmlFor="kullanici-ara" className="form-label small">Hesap ara (ad, soyad ya da öğrenci numarası)</label>
+      <input id="kullanici-ara" type="search" className="form-control mb-2" value={q} onChange={(e) => setQ(e.target.value)}
+        placeholder="ör. Ayşe ya da 990000001" style={{ maxWidth: 420 }} />
+      <Uyari>{hata}</Uyari>
+      {araniyor && <p className="small text-body-secondary" role="status">Aranıyor…</p>}
+      {!araniyor && sonuclar?.length === 0 && <p className="small text-body-secondary">Sonuç yok.</p>}
+      {!araniyor && sonuclar?.length > 0 && (
+        <div className="table-responsive">
+          <table className="table table-sm align-middle bg-white">
+            <thead><tr><th scope="col">Öğrenci no</th><th scope="col">Ad soyad</th><th scope="col">Durum</th><th scope="col"><span className="visually-hidden">İşlem</span></th></tr></thead>
+            <tbody>
+              {sonuclar.map((k) => (
+                <tr key={k.ogrenciNo}>
+                  <td>{k.ogrenciNo}</td>
+                  <td>{k.adSoyad}</td>
+                  <td>
+                    {k.yoneticiMi && <span className="badge text-bg-dark">Yönetici</span>}
+                    {k.askidaMi && <span className="badge text-bg-warning">Askıda</span>}
+                    {!k.yoneticiMi && !k.askidaMi && <span className="text-body-secondary small">Etkin</span>}
+                  </td>
+                  <td className="text-end">
+                    {!k.yoneticiMi && !k.askidaMi && (
+                      <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => onSec(k.ogrenciNo)}>Askıya al…</button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Hesap askıya alma: askıdaki kişi giriş yapamaz, açık oturumu da düşer. */
 function Hesaplar({ dolgu }) {
   const [no, setNo] = useState(dolgu ?? '');
@@ -230,6 +286,11 @@ function Hesaplar({ dolgu }) {
   const [liste, setListe] = useState(null);
   const [durum, setDurum] = useState({ tamam: '', hata: '' });
   const [mesgul, setMesgul] = useState(false);
+
+  const kullaniciSec = (ogrenciNo) => {
+    setNo(ogrenciNo);
+    document.getElementById('aski-neden')?.focus();
+  };
 
   const yukle = useCallback(() => yoneticiApi.askidakiler().then(setListe).catch((h) => setDurum({ tamam: '', hata: hataMetni(h) })), []);
   useEffect(() => { yukle(); }, [yukle]);
@@ -254,6 +315,7 @@ function Hesaplar({ dolgu }) {
       <h2 className="visually-hidden">Hesaplar</h2>
       <Uyari tur="success">{durum.tamam}</Uyari>
       <Uyari>{durum.hata}</Uyari>
+      <KullaniciArama onSec={kullaniciSec} />
       <form onSubmit={askiyaAl} className="card card-body mb-4" aria-labelledby="aski-baslik">
         <h3 id="aski-baslik" className="h6">Hesabı askıya al</h3>
         <p className="small text-body-secondary">
@@ -308,17 +370,31 @@ function Hesaplar({ dolgu }) {
 export default function YoneticiSayfasi() {
   const [sekme, setSekme] = useState('istatistik');
   const [askiDolgu, setAskiDolgu] = useState('');
+  const [bekleyenSayisi, setBekleyenSayisi] = useState(null);
   const askiyaAlmayaGit = (no) => { setAskiDolgu(no); setSekme('hesaplar'); };
-  const sekmeler = [['istatistik', 'İstatistikler'], ['denetim', 'İlan denetimi'], ['kullanici', 'Kullanıcı bildirimleri'], ['hesaplar', 'Hesaplar']];
+
+  useEffect(() => {
+    yoneticiApi.istatistikler().then((ist) => setBekleyenSayisi(ist.incelemeBekleyenIlan)).catch(() => {});
+  }, [sekme]); // ilan onaylandıkça/kaldırılınca sayı sekmeler arasında güncel kalsın.
+
+  const sekmeler = [
+    ['istatistik', 'İstatistikler', null],
+    ['denetim', 'İlan denetimi', bekleyenSayisi],
+    ['kullanici', 'Kullanıcı bildirimleri', null],
+    ['hesaplar', 'Hesaplar', null]
+  ];
 
   return (
     <>
       <SayfaBasligi alt="Etki ölçütleri ve uygunsuz ilan incelemesi.">Yönetici paneli</SayfaBasligi>
       <p className="small"><Link to="/yonetici/afis">QR kodlu duyuru afişini yazdır</Link></p>
       <div className="nav nav-tabs mb-3" role="tablist">
-        {sekmeler.map(([k, ad]) => (
+        {sekmeler.map(([k, ad, sayi]) => (
           <button key={k} id={`sekme-${k}`} type="button" role="tab" className={`nav-link ${sekme === k ? 'active' : ''}`}
-            aria-selected={sekme === k} aria-controls={`panel-${k}`} onClick={() => setSekme(k)}>{ad}</button>
+            aria-selected={sekme === k} aria-controls={`panel-${k}`} onClick={() => setSekme(k)}>
+            {ad}
+            {!!sayi && <span className="badge rounded-pill text-bg-warning ms-1">{sayi}</span>}
+          </button>
         ))}
       </div>
       <div id={`panel-${sekme}`} role="tabpanel" aria-labelledby={`sekme-${sekme}`}>

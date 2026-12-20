@@ -53,9 +53,14 @@ public sealed class GuvenlikBasliklariMiddleware
 {
     public const string ApiCsp = "default-src 'none'; img-src 'self'; frame-ancestors 'none'";
     // style-src'de 'unsafe-inline' yok: React ve Chart.js stilleri betikle (CSSOM) verir, bu CSP'den etkilenmez.
+    // img-src'deki OpenStreetMap adresi harita karoları içindir (Harita.jsx); frontend/nginx.conf ile aynı tutulmalıdır.
     public const string OnYuzCsp =
-        "default-src 'self'; img-src 'self' blob: data:; style-src 'self'; script-src 'self'; " +
+        "default-src 'self'; img-src 'self' blob: data: https://tile.openstreetmap.org; style-src 'self'; script-src 'self'; " +
         "connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
+
+    // geolocation=(self): ilan formundaki "Bulunduğum konumu kullan" düğmesi için; yalnızca sitenin kendisi isteyebilir
+    // ve tarayıcı yine de kullanıcıdan izin ister. Kamera ve mikrofon tamamen kapalıdır.
+    public const string IzinPolitikasi = "camera=(), microphone=(), geolocation=(self)";
 
     private readonly RequestDelegate _sonraki;
 
@@ -67,7 +72,7 @@ public sealed class GuvenlikBasliklariMiddleware
         h["X-Content-Type-Options"] = "nosniff";
         h["X-Frame-Options"] = "DENY";
         h["Referrer-Policy"] = "no-referrer";
-        h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
+        h["Permissions-Policy"] = IzinPolitikasi;
         var yol = ctx.Request.Path;
         if (!yol.StartsWithSegments("/swagger"))
         {

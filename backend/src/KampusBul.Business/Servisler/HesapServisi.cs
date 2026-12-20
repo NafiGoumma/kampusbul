@@ -56,6 +56,9 @@ public interface IHesapServisi
     Task AskidanCikarAsync(int yoneticiId, string ogrenciNo, CancellationToken ct = default);
     Task<IReadOnlyList<AskidakiHesapDto>> AskidakilerAsync(CancellationToken ct = default);
 
+    /// <summary>Öğrenci numarası, ad ya da soyadla hesap arar (askıya alma ekranında kullanıcı bulmak için; en fazla 30 sonuç).</summary>
+    Task<IReadOnlyList<KullaniciAramaDto>> KullanicilariAraAsync(string? arama, CancellationToken ct = default);
+
     /// <summary>
     /// KVKK silme hakkı: kişisel veriler silinir / anonimleştirilir; açık ilan ve eşleşmeler kapatılır,
     /// fotoğraflar silinir. Teslim kayıtları kişiye bağlanmadan kalır (anonim istatistik).
@@ -73,17 +76,19 @@ public sealed class HesapServisi : IHesapServisi
     private readonly IBildirimServisi _bildirim;
     private readonly IDosyaDeposu _depo;
     private readonly IHesapDurumu _durum;
+    private readonly IKullaniciSorgulari _kullaniciSorgulari;
     private readonly TimeProvider _saat;
     private readonly ILogger<HesapServisi> _log;
 
     public HesapServisi(UserManager<Kullanici> kullanicilar, IUnitOfWork uow, IBildirimServisi bildirim, IDosyaDeposu depo,
-        IHesapDurumu durum, TimeProvider saat, ILogger<HesapServisi> log)
+        IHesapDurumu durum, IKullaniciSorgulari kullaniciSorgulari, TimeProvider saat, ILogger<HesapServisi> log)
     {
         _kullanicilar = kullanicilar;
         _uow = uow;
         _bildirim = bildirim;
         _depo = depo;
         _durum = durum;
+        _kullaniciSorgulari = kullaniciSorgulari;
         _saat = saat;
         _log = log;
     }
@@ -131,6 +136,20 @@ public sealed class HesapServisi : IHesapServisi
             .OrderByDescending(u => u.AskiyaAlmaTarihi)
             .Select(u => new AskidakiHesapDto(u.OgrenciNo, u.Ad + " " + u.Soyad, u.AskiyaAlmaTarihi, u.AskiyaAlmaNedeni))
             .ToListAsync(ct);
+
+    public async Task<IReadOnlyList<KullaniciAramaDto>> KullanicilariAraAsync(string? arama, CancellationToken ct = default)
+    {
+        var sorgu = _uow.Kullanicilar.SorguIzlemesiz().Where(u => u.SilinmeTarihi == null);
+        var terim = arama?.Trim();
+        if (!string.IsNullOrWhiteSpace(terim))
+            sorgu = sorgu.Where(u => u.OgrenciNo.Contains(terim) || u.Ad.Contains(terim) || u.Soyad.Contains(terim));
+
+        var kullanicilar = await sorgu.OrderBy(u => u.Ad).ThenBy(u => u.Soyad).Take(30).ToListAsync(ct);
+        var yoneticiIdleri = (await _kullaniciSorgulari.YoneticiIdleriAsync(ct)).ToHashSet();
+        return kullanicilar
+            .Select(u => new KullaniciAramaDto(u.OgrenciNo, $"{u.Ad} {u.Soyad}", u.AskiyaAlindi, yoneticiIdleri.Contains(u.Id)))
+            .ToList();
+    }
 
     private async Task<Kullanici> NumarayaGoreBulAsync(string ogrenciNo, CancellationToken ct)
     {
@@ -195,6 +214,9 @@ public sealed class HesapServisi : IHesapServisi
                 i.Renk = null;
                 i.Marka = null;
                 i.GizliAyrinti = null;
+                // Harita konumu cihazın konum servisinden alınmış olabilir (KVKK metni md. 2): o da silinir.
+                i.Enlem = null;
+                i.Boylam = null;
                 foreach (var f in i.Fotograflar.ToList())
                 {
                     silinecekDosyalar.Add(f.DosyaAdi);

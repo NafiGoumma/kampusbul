@@ -125,13 +125,19 @@ curl https://$APP.azurewebsites.net/saglik        # {"durum":"ayakta"}
 az webapp log tail -g $RG -n $APP                 # canlı günlük
 ```
 
+Yönetici hesabıyla giriş yapabildiğinizi doğruladıktan sonra ilk yönetici şifresini ayarlardan silin. Hesap veritabanında kalır; şifrenin uygulama ayarlarında açık metin olarak durmasına gerek yoktur:
+
+```powershell
+az webapp config appsettings delete -g $RG -n $APP --setting-names YoneticiTohum__Sifre
+```
+
 ## 5. Yayın sonrası kontrol listesi
 
 - [ ] `https://$APP.azurewebsites.net` açılıyor, `http://` adresi HTTPS'e yönleniyor.
 - [ ] Bir öğrenci e-postasıyla kayıt olunuyor ve doğrulama e-postası geliyor.
 - [ ] Fotoğraflı bulunan ilanı veriliyor; uygulama yeniden başlatıldıktan sonra fotoğraf hâlâ görünüyor.
 - [ ] Yönetici hesabıyla giriş yapılınca "Yönetici" menüsü görünüyor.
-- [ ] Seed'deki **örnek** konum listesi gerçek alanlarla güncellendi (`TohumVerisi.cs` + yeni migration).
+- [x] Konum listesi gerçek alanlarla güncellendi (`GercekKonumListesi` migration'ı). Yerinde doğrulama soruları: [KONUMLAR.md](KONUMLAR.md#pilot-öncesi-yerinde-doğrulama).
 - [ ] KVKK metni danışman onayından geçti.
 - [ ] QR kodlu duyuru bu adresi gösteriyor.
 
@@ -146,3 +152,24 @@ Rehber gereği test ve pilot verileri proje sonunda silinir:
 ```powershell
 az group delete -n $RG --yes      # App Service, SQL ve tüm veriler kalıcı olarak silinir
 ```
+
+## 8. GitHub Actions ile yayın (isteğe bağlı)
+
+`.github/workflows/ci.yml` içindeki `azure-yayin` işi, testlerden geçen paketi Azure'a yükler. Yalnızca Actions sekmesinden **Run workflow** seçilip **Azure App Service'e yayınla** kutusu işaretlenince çalışır; her push'ta yayın yapılmaz.
+
+Bir kez kurulum (depo yöneticisi, `gh` ve `az` ile oturum açıkken):
+
+```powershell
+# Azure, yeni uygulamalarda publish profile için gereken temel kimlik doğrulamayı kapalı açar.
+az resource update -g $RG --namespace Microsoft.Web --resource-type basicPublishingCredentialsPolicies `
+  --parent sites/$APP --name scm --set properties.allow=true
+
+az webapp deployment list-publishing-profiles -g $RG -n $APP --xml > profil.xml
+gh secret set AZURE_WEBAPP_PUBLISH_PROFILE < profil.xml
+Remove-Item profil.xml                       # içinde yayın şifresi var: diske bırakmayın, depoya eklemeyin
+gh variable set AZURE_WEBAPP_NAME --body $APP
+```
+
+- İş, GitHub'da `uretim` adlı ortamı (environment) kullanır. İsterseniz **Settings → Environments → uretim** altında onay zorunluluğu ekleyin.
+- Publish profile sızarsa Azure Portal'da **Reset publish profile** ile geçersiz kılın ve gizli değeri yeniden kaydedin.
+- Elle yayın (4. bölüm) her zaman çalışır; bu bölüm yalnızca kolaylıktır.

@@ -106,6 +106,21 @@ Düzeltmelerden sonra arka uç testleri 140 / 140 geçiyor.
 - **HTTPS:** Testler HTTP üzerinden yapıldı. Azure'da HTTPS zorunlu olmalı ("HTTPS Only"); HSTS ve yönlendirme o zaman devreye girer.
 - **Swagger:** Üretimde kapalı kalmalı (`Swagger__Etkin` verilmemeli).
 
+## 5. Ek inceleme (20 Aralık 2026)
+
+Harita (konum pini), ilan düzenleme ve yönetici hesap araması eklendikten sonra kod ve yapılandırma yeniden incelendi.
+
+| Bulgu | Önem | Durum |
+|---|---|---|
+| NuGet taramasında yeni açıklar: `Microsoft.Bcl.Cryptography` 10.0.2 (GHSA-jhxf-6qff-p2jg, yüksek), `Microsoft.Extensions.Identity.Core` ve `Microsoft.AspNetCore.Identity.EntityFrameworkCore` 10.0.15 (GHSA-fq9x-gv3c-8fxr, GHSA-47j5-f64q-w7xc) | Yüksek | Düzeltildi: bütün 10.0.15 paketleri ve `dotnet-ef` 10.0.16'ya yükseltildi. Dolaylı gelen `Microsoft.Bcl.Cryptography` merkezi sürüm yönetiminde (`CentralPackageTransitivePinningEnabled`) 10.0.16'ya sabitlendi. Tarama yeniden temiz. |
+| Yayındaki CSP (`img-src`) OpenStreetMap karolarına izin vermiyor, `Cross-Origin-Embedder-Policy: require-corp` başka kökenden gelen karoları engelliyor: harita Docker/Azure'da boş görünüyor | Orta (işlev) | Düzeltildi: `img-src`'ye yalnızca `https://tile.openstreetmap.org` eklendi; karolar CORS isteğiyle (`crossOrigin`) yükleniyor. CSP gevşetilmedi, COEP korunuyor. |
+| `Permissions-Policy: geolocation=()` "Bulunduğum konumu kullan" düğmesini tamamen kapatıyor | Orta (işlev) | Düzeltildi: `geolocation=(self)`; tarayıcı yine kullanıcıdan izin ister. Kamera ve mikrofon kapalı. |
+| Site geneli `Referrer-Policy: no-referrer`, OSM kullanım koşullarının istediği `Referer` başlığını da kaldırıyor | Düşük | Düzeltildi: yalnızca harita karolarına `strict-origin-when-cross-origin` uygulanıyor (yalnızca site kökeni gider); site geneli politika değişmedi. |
+| Hesap silinince ilanın harita koordinatları (`Enlem`/`Boylam`) silinmiyor | Orta (KVKK) | Düzeltildi: `HesapServisi` koordinatları da temizliyor; hesap silme testi bunu doğruluyor. |
+| KVKK aydınlatma metninde harita konumu, cihaz konumu ve OpenStreetMap'e giden IP adresi anlatılmıyor | Orta (KVKK) | Düzeltildi: metin sürüm 1.1; yeni kayıtlarda `KvkkMetinSurumu` = 1.1 olarak saklanıyor. |
+
+nginx ile API başlıklarının ayrışmaması için birim testi eklendi (`NginxBasliklari_ApiIleAyni`): iki yerdeki CSP ve `Permissions-Policy` birebir aynı olmalı. Düzeltmelerden sonra arka uç testleri 151 / 151, ön yüz testleri 24 / 24 geçiyor; `npm audit` 0 açık. Bu inceleme kod ve yapılandırma üzerinde yapıldı; ZAP taraması yeniden çalıştırılmadı.
+
 ## Testi yeniden çalıştırma
 
 Testler geçici bir Docker ortamında yapıldı ve ortam test sonunda silindi; test betikleri depoya eklenmedi. Yayından sonra temel kontrolleri yayındaki sitede tekrarlamak için [AZURE_YAYIN.md](AZURE_YAYIN.md) içindeki kontrol listesini kullanın.
